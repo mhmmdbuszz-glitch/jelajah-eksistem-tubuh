@@ -1,0 +1,1917 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Jelajah IPA — Petualangan Ekosistem Kelas V</title>
+  <meta name="description" content="Media pembelajaran dan game interaktif IPA Kelas V tentang ekosistem, komponen biotik dan abiotik, rantai makanan, simulasi keseimbangan alam, serta kuis berhadiah lencana." />
+  <meta property="og:title" content="Jelajah IPA — Petualangan Ekosistem Kelas V" />
+  <meta property="og:description" content="Media pembelajaran dan game interaktif IPA Kelas V tentang ekosistem, rantai makanan, dan keseimbangan lingkungan." />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --canvas: #f4f7f3;
+      --surface: #ffffff;
+      --surface-soft: #ecf2ec;
+      --border: #d5e1d7;
+      --border-light: #e3ebe4;
+      --ink: #14332b;
+      --muted: #4b655c;
+      --muted-soft: #647a71;
+      --emerald: #117a5b;
+      --emerald-deep: #0c5d45;
+      --emerald-soft: #eef7f3;
+      --emerald-line: #bfe2ce;
+      --sun: #d98a14;
+      --sun-text: #8a590a;
+      --sun-soft: #fef5e1;
+      --sun-line: #f2deb0;
+      --water: #0284c7;
+      --water-soft: #e6f4fc;
+      --water-line: #c3e2f5;
+      --coral: #c93b3b;
+      --coral-text: #8f2222;
+      --coral-soft: #fdeaea;
+      --coral-line: #f4c6c6;
+      --font-display: "Bricolage Grotesque", "Trebuchet MS", ui-sans-serif, system-ui, sans-serif;
+      --font-body: "Plus Jakarta Sans", "Segoe UI", ui-sans-serif, system-ui, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: var(--font-body);
+      background: var(--canvas);
+      color: var(--ink);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+    h1, h2, h3, h4, .display { font-family: var(--font-display); margin: 0; }
+    h1, h2 { text-wrap: balance; }
+    p { margin: 0; }
+    a { color: inherit; text-decoration: none; }
+    button { font-family: inherit; cursor: pointer; }
+    button:disabled { cursor: default; }
+    button:focus-visible, a:focus-visible, input:focus-visible {
+      outline: 2px solid var(--emerald);
+      outline-offset: 2px;
+    }
+    .tabular { font-variant-numeric: tabular-nums; }
+    .hidden { display: none !important; }
+
+    /* Animations (compositor-only) */
+    @keyframes floatSlow { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-6px)} }
+    @keyframes driftRight { 0%,100%{transform:translateX(0)} 50%{transform:translateX(14px)} }
+    @keyframes swayGentle { 0%,100%{transform:rotate(-1.5deg)} 50%{transform:rotate(1.5deg)} }
+    @keyframes popIn { 0%{transform:scale(.95);opacity:0} 100%{transform:scale(1);opacity:1} }
+    @keyframes pulseDot { 0%{transform:translateX(-7px);opacity:0} 30%,75%{opacity:1} 100%{transform:translateX(12px);opacity:0} }
+    .anim-float { animation: floatSlow 4.2s ease-in-out infinite; }
+    .anim-drift { animation: driftRight 9s ease-in-out infinite; }
+    .anim-sway { transform-origin: bottom center; animation: swayGentle 3.8s ease-in-out infinite; }
+    .anim-pop { animation: popIn .22s cubic-bezier(.16,1,.3,1) forwards; }
+    .anim-energy { animation: pulseDot 1.6s linear infinite; }
+    @media (prefers-reduced-motion: reduce) {
+      .anim-float,.anim-drift,.anim-sway,.anim-pop,.anim-energy { animation: none !important; }
+      html { scroll-behavior: auto; }
+    }
+
+    /* Container & Header (3-zone contract) */
+    .container { max-width: 1160px; margin: 0 auto; padding: 0 20px; }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(244, 247, 243, 0.94);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar {
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+    }
+    .brand {
+      font-family: var(--font-display);
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+    .nav-links a { white-space: nowrap; transition: color .15s; }
+    .nav-links a:hover { color: var(--ink); }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      border: 0;
+      border-radius: 12px;
+      padding: 10px 18px;
+      font-size: 0.875rem;
+      font-weight: 600;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: background .15s, transform .15s, border-color .15s;
+    }
+    .btn:hover:not(:disabled) { transform: translateY(-1px); }
+    .btn-primary { background: var(--emerald); color: #fff; }
+    .btn-primary:hover:not(:disabled) { background: var(--emerald-deep); }
+    .btn-dark { background: var(--ink); color: #fff; }
+    .btn-dark:hover:not(:disabled) { background: #1d4a3f; }
+    .btn-soft { background: var(--surface-soft); color: var(--ink); }
+    .btn-soft:hover:not(:disabled) { background: #dde8de; }
+    .btn-outline { background: #fff; color: var(--ink); border: 1px solid var(--border); }
+    .btn-outline:hover:not(:disabled) { background: var(--surface-soft); }
+    .btn-sm { padding: 7px 12px; font-size: 0.78rem; border-radius: 10px; }
+    .link-btn {
+      background: transparent;
+      border: 0;
+      padding: 0;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--emerald);
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .link-btn:hover { text-decoration: underline; text-underline-offset: 4px; }
+    .link-muted { color: var(--muted); }
+    .link-danger { color: var(--coral); }
+
+    /* Layout & Sections */
+    main { padding: 36px 0 64px; display: flex; flex-direction: column; gap: 68px; }
+    section { scroll-margin-top: 86px; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 24px;
+    }
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+    .section-head h2 { font-size: clamp(1.5rem, 2.8vw, 2rem); font-weight: 700; }
+    .section-head p { color: var(--muted); margin-top: 4px; font-size: 0.96rem; }
+    .meta { font-size: 0.84rem; color: var(--muted); font-weight: 500; }
+
+    /* Hero Split */
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 5fr 7fr;
+      gap: 32px;
+      align-items: stretch;
+    }
+    .hero-copy { display: flex; flex-direction: column; justify-content: center; gap: 18px; }
+    .hero-kicker { font-size: 0.78rem; font-weight: 700; color: var(--emerald); }
+    .hero-copy h1 { font-size: clamp(2.15rem, 4.2vw, 3.25rem); line-height: 1.08; letter-spacing: -0.02em; }
+    .hero-copy .lead { color: var(--muted); font-size: 1rem; line-height: 1.6; }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 12px; padding-top: 4px; }
+    .hero-tip { font-size: 0.78rem; color: var(--muted-soft); }
+
+    /* Diorama */
+    .diorama {
+      display: flex;
+      flex-direction: column;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: 0 6px 20px rgba(20, 51, 43, 0.05);
+    }
+    .diorama-stage { position: relative; flex: 1; min-height: 290px; background: #dff1fb; overflow: hidden; }
+    .diorama-stage > svg { width: 100%; height: 100%; display: block; object-fit: cover; }
+    .hotspot {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      width: 48px;
+      height: 48px;
+      border-radius: 15px;
+      border: 2px solid rgba(20, 51, 43, 0.14);
+      background: rgba(255, 255, 255, 0.92);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 6px;
+      box-shadow: 0 4px 12px rgba(20, 51, 43, 0.14);
+      transition: transform .15s, border-color .15s, box-shadow .15s;
+    }
+    .hotspot:hover { transform: translate(-50%, -50%) scale(1.1); background: #fff; }
+    .hotspot.found { border-color: rgba(217, 138, 20, 0.75); }
+    .hotspot.selected {
+      transform: translate(-50%, -50%) scale(1.12);
+      border-color: var(--emerald);
+      border-width: 3px;
+      background: #fff;
+      box-shadow: 0 6px 18px rgba(17, 122, 91, 0.28);
+    }
+    .hotspot svg { width: 32px; height: 32px; }
+    .diorama-info {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      padding: 16px 20px;
+      border-top: 1px solid var(--border);
+      background: #fff;
+    }
+    .icon-box {
+      width: 48px;
+      height: 48px;
+      border-radius: 13px;
+      background: var(--surface-soft);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .icon-box svg { width: 34px; height: 34px; }
+    .diorama-info h3 { font-size: 1rem; margin-top: 2px; }
+    .diorama-info p { font-size: 0.87rem; color: var(--muted); margin-top: 2px; line-height: 1.42; }
+
+    /* Progress Strip & Roadmap */
+    .stats-strip {
+      margin-top: 22px;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 16px 20px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr) auto;
+      gap: 16px;
+      align-items: center;
+    }
+    .stat-item { border-right: 1px solid var(--surface-soft); padding-right: 12px; }
+    .stat-item:nth-child(4) { border-right: 0; }
+    .stat-label { font-size: 0.76rem; color: var(--muted); }
+    .stat-val { font-family: var(--font-display); font-size: 1.35rem; font-weight: 700; margin-top: 2px; }
+    .stat-val.green { color: var(--emerald); }
+
+    .roadmap {
+      margin-top: 14px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+    .step-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px 16px;
+      display: flex;
+      align-items: flex-start;
+      gap: 11px;
+      transition: border-color .15s;
+    }
+    .step-card:hover { border-color: var(--emerald); }
+    .step-card.done { background: var(--emerald-soft); border-color: var(--emerald-line); }
+    .step-num {
+      width: 28px;
+      height: 28px;
+      border-radius: 9px;
+      background: var(--surface-soft);
+      color: var(--ink);
+      font-size: 0.8rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .step-card.done .step-num { background: var(--emerald); color: #fff; }
+    .step-card strong { display: block; font-family: var(--font-display); font-size: 0.92rem; line-height: 1.25; }
+    .step-card span { display: block; font-size: 0.76rem; color: var(--muted); margin-top: 2px; line-height: 1.35; }
+
+    /* Lessons Grid */
+    .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+    .lesson-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      transition: border-color .15s;
+    }
+    .lesson-card.open { border-color: var(--emerald); box-shadow: 0 0 0 3px rgba(17, 122, 91, 0.12); }
+    .lesson-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 14px; }
+    .lesson-icon { width: 54px; height: 54px; border-radius: 15px; background: var(--surface-soft); display: flex; align-items: center; justify-content: center; }
+    .lesson-icon svg { width: 38px; height: 38px; }
+    .lesson-card h3 { font-size: 1.15rem; }
+    .lesson-card p { font-size: 0.88rem; color: var(--muted); margin-top: 6px; flex: 1; }
+    .lesson-foot { margin-top: 18px; padding-top: 14px; border-top: 1px solid var(--surface-soft); display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+
+    .reader { margin-top: 20px; }
+    .reader-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; padding-bottom: 16px; border-bottom: 1px solid var(--surface-soft); }
+    .step-bars { display: flex; gap: 8px; margin: 18px 0 22px; }
+    .step-bars button { flex: 1; height: 8px; border-radius: 999px; border: 0; background: #dce6dc; padding: 0; }
+    .step-bars button.active { background: var(--emerald); }
+    .visual-box { padding: 18px; border-radius: 14px; background: var(--surface-soft); margin-bottom: 18px; }
+    .visual-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 18px; }
+    .visual-item { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 0.78rem; font-weight: 600; color: var(--muted); }
+    .visual-item svg { width: 46px; height: 46px; }
+    .info-box { padding: 14px 16px; border-radius: 14px; background: var(--canvas); border: 1px solid var(--border-light); }
+    .info-box strong { display: block; font-size: 0.9rem; margin-bottom: 3px; }
+    .info-box p { font-size: 0.86rem; color: var(--muted); }
+    .callout { margin-top: 16px; padding: 14px 16px; border-radius: 14px; background: var(--sun-soft); border: 1px solid var(--sun-line); font-size: 0.88rem; color: #5f4311; }
+    .callout strong { display: block; color: var(--sun-text); margin-bottom: 2px; }
+    .reader-foot { margin-top: 22px; padding-top: 16px; border-top: 1px solid var(--surface-soft); display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+
+    /* Segmented Tabs */
+    .tabs {
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      padding: 4px;
+      background: #e5eee6;
+      border-radius: 13px;
+    }
+    .tab-btn {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 8px 14px;
+      border-radius: 9px;
+      white-space: nowrap;
+      transition: background .15s, color .15s;
+    }
+    .tab-btn.active { background: #fff; color: var(--ink); box-shadow: 0 1px 4px rgba(20,51,43,0.1); }
+
+    /* Shared Quiz/Option/Feedback Boxes */
+    .option-btn {
+      width: 100%;
+      text-align: left;
+      padding: 14px 16px;
+      border-radius: 14px;
+      border: 2px solid var(--border);
+      background: var(--canvas);
+      color: var(--ink);
+      font-size: 0.92rem;
+      font-weight: 500;
+      transition: border-color .15s, background .15s;
+    }
+    .option-btn:hover:not(:disabled) { border-color: var(--emerald); background: var(--emerald-soft); }
+    .option-btn.correct { background: #e7f6ee; border-color: var(--emerald); color: var(--emerald-deep); }
+    .option-btn.wrong { background: var(--coral-soft); border-color: var(--coral); color: var(--coral-text); }
+
+    .feedback {
+      margin-top: 16px;
+      padding: 14px 16px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      font-size: 0.88rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .feedback.ok { background: #e7f6ee; border-color: var(--emerald-line); color: var(--emerald-deep); }
+    .feedback.err { background: var(--coral-soft); border-color: var(--coral-line); color: var(--coral-text); }
+    .feedback.info { background: var(--water-soft); border-color: var(--water-line); color: #075985; }
+    .feedback.warn { background: var(--sun-soft); border-color: var(--sun-line); color: #7a4f0a; }
+
+    .progress-track { height: 8px; background: var(--surface-soft); border-radius: 999px; overflow: hidden; margin: 12px 0 18px; }
+    .progress-fill { height: 100%; background: var(--emerald); transition: width .25s ease; }
+
+    /* Sorting Game */
+    .specimen-card {
+      max-width: 480px;
+      margin: 0 auto 20px;
+      padding: 24px;
+      text-align: center;
+      background: var(--canvas);
+      border: 1px solid var(--border-light);
+      border-radius: 18px;
+    }
+    .specimen-img {
+      width: 96px;
+      height: 96px;
+      margin: 0 auto;
+      border-radius: 22px;
+      background: #fff;
+      border: 1px solid var(--border-light);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 3px 10px rgba(20,51,43,0.06);
+    }
+    .specimen-img svg { width: 64px; height: 64px; }
+    .bin-btn {
+      padding: 18px;
+      border-radius: 16px;
+      border: 2px solid;
+      text-align: left;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      transition: transform .15s, border-color .15s;
+    }
+    .bin-btn:hover:not(:disabled) { transform: translateY(-2px); }
+    .bin-biotik { background: var(--emerald-soft); border-color: #c5e0d3; }
+    .bin-abiotik { background: var(--water-soft); border-color: #bdddf2; }
+    .bin-btn.correct { background: #e7f6ee; border-color: var(--emerald); }
+    .bin-btn.wrong { background: var(--coral-soft); border-color: var(--coral); }
+    .bin-icon { width: 48px; height: 48px; border-radius: 12px; background: #fff; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+    .bin-icon svg { width: 32px; height: 32px; }
+
+    /* Chain Builder */
+    .chain-slots { display: flex; align-items: stretch; gap: 8px; }
+    .chain-slot {
+      flex: 1;
+      min-width: 0;
+      min-height: 138px;
+      border-radius: 16px;
+      padding: 12px 10px;
+      border: 2px dashed #c7d8ca;
+      background: rgba(255,255,255,0.75);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 4px;
+    }
+    .chain-slot.target { background: #fffbeb; border-color: var(--sun); box-shadow: 0 0 0 3px rgba(217,138,20,0.14); }
+    .chain-slot.filled { background: #fff; border: 2px solid var(--emerald); border-style: solid; }
+    .chain-slot svg { width: 42px; height: 42px; }
+    .chain-arrow {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 1.1rem;
+      color: #9eb4a8;
+      position: relative;
+      flex-shrink: 0;
+      width: 22px;
+    }
+    .chain-arrow.lit { color: var(--sun); }
+    .chain-arrow.lit::after {
+      content: "";
+      position: absolute;
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: #f5b73b;
+      animation: pulseDot 1.6s linear infinite;
+    }
+    .pool-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 12px; margin-top: 12px; }
+    .pool-card {
+      background: #fff;
+      border: 2px solid var(--border);
+      border-radius: 16px;
+      padding: 14px 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--ink);
+      transition: transform .15s, border-color .15s, background .15s;
+    }
+    .pool-card:hover { border-color: var(--emerald); background: var(--emerald-soft); transform: translateY(-2px); }
+    .pool-card svg { width: 48px; height: 48px; }
+
+    /* Eco Mission */
+    .mission-top { display: grid; grid-template-columns: 5fr 7fr; gap: 18px; align-items: stretch; }
+    .meter-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; align-content: center; }
+    .meter-card { background: var(--canvas); border: 1px solid var(--border-light); border-radius: 14px; padding: 14px; }
+    .meter-card strong { font-family: var(--font-display); font-size: 1.5rem; display: block; margin-top: 2px; }
+
+    /* Simulation */
+    .sim-grid { display: grid; grid-template-columns: 7fr 5fr; gap: 22px; align-items: stretch; }
+    .sim-stage { background: #eaf4ef; border: 1px solid #cde0d6; border-radius: 16px; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+    .sim-row { background: #fff; border: 1px solid var(--border-light); border-radius: 13px; padding: 10px 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .sim-icons { display: flex; align-items: center; justify-content: center; gap: 6px; flex: 1; }
+    .sim-icons svg { width: 34px; height: 34px; }
+    .slider-group { display: flex; flex-direction: column; gap: 16px; }
+    .slider-label { display: flex; justify-content: space-between; font-size: 0.88rem; font-weight: 600; margin-bottom: 6px; }
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: #d5e1d7;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 999px;
+      background: var(--emerald);
+      border: 3px solid #fff;
+      box-shadow: 0 2px 6px rgba(20,51,43,0.25);
+      cursor: pointer;
+    }
+    input[type="range"]::-moz-range-thumb {
+      width: 22px;
+      height: 22px;
+      border-radius: 999px;
+      background: var(--emerald);
+      border: 3px solid #fff;
+      cursor: pointer;
+    }
+
+    /* Certificate */
+    .cert-box {
+      padding: 32px 24px;
+      border-radius: 18px;
+      background: var(--canvas);
+      border: 2px solid var(--border);
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+    .cert-score { font-family: var(--font-display); font-size: 2.5rem; font-weight: 700; color: var(--emerald); }
+    .text-input {
+      width: 100%;
+      max-width: 340px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--canvas);
+      font-family: inherit;
+      font-size: 0.9rem;
+      color: var(--ink);
+    }
+
+    /* Modal & Toast */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(20,51,43,0.45);
+      backdrop-filter: blur(2px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal {
+      width: 100%;
+      max-width: 680px;
+      max-height: 88vh;
+      overflow-y: auto;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 26px;
+      box-shadow: 0 20px 50px rgba(20,51,43,0.22);
+    }
+    .badge-item {
+      padding: 14px;
+      border-radius: 15px;
+      border: 1px solid var(--border-light);
+      background: var(--canvas);
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+    }
+    .badge-item.unlocked { background: var(--emerald-soft); border-color: var(--emerald-line); }
+    .badge-icon { width: 46px; height: 46px; border-radius: 12px; background: #e6ece7; display: flex; align-items: center; justify-content: center; flex-shrink: 0; filter: grayscale(1); opacity: 0.6; }
+    .badge-item.unlocked .badge-icon { background: #fff; border: 1px solid #cde3d8; filter: none; opacity: 1; }
+    .badge-icon svg { width: 32px; height: 32px; }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 60;
+      background: var(--ink);
+      color: #fff;
+      padding: 13px 18px;
+      border-radius: 14px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      box-shadow: 0 10px 26px rgba(20,51,43,0.28);
+    }
+
+    footer {
+      border-top: 1px solid var(--border);
+      background: rgba(255,255,255,0.75);
+      padding: 24px 0;
+      font-size: 0.86rem;
+      color: var(--muted);
+    }
+    .footer-inner { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
+
+    /* Responsive */
+    @media (max-width: 960px) {
+      .hero-grid, .sim-grid, .mission-top { grid-template-columns: 1fr; }
+      .grid-3 { grid-template-columns: 1fr; }
+      .roadmap { grid-template-columns: repeat(2, 1fr); }
+      .stats-strip { grid-template-columns: repeat(2, 1fr); }
+      .stat-item { border-right: 0; }
+      .chain-slots { flex-direction: column; }
+      .chain-arrow { transform: rotate(90deg); height: 22px; width: 100%; }
+    }
+    @media (max-width: 680px) {
+      .nav-links { display: none; }
+      .grid-2, .meter-grid { grid-template-columns: 1fr; }
+      .roadmap { grid-template-columns: 1fr; }
+      main { gap: 48px; padding-top: 24px; }
+      .card { padding: 18px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container topbar">
+      <a href="#beranda" class="brand">Jelajah IPA</a>
+      <nav class="nav-links" aria-label="Navigasi utama">
+        <a href="#beranda">Beranda</a>
+        <a href="#materi">Materi</a>
+        <a href="#permainan">Permainan</a>
+        <a href="#simulasi">Simulasi</a>
+        <a href="#kuis">Kuis</a>
+      </nav>
+      <button type="button" class="btn btn-primary" id="btnOpenBadges">Lencana (0/6)</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- BERANDA / HERO -->
+    <section id="beranda">
+      <div class="hero-grid">
+        <div class="hero-copy">
+          <div class="hero-kicker">Media Interaktif IPA · Kelas V SD · Ekosistem</div>
+          <h1>Jelajahi Ekosistem, Mainkan Ilmunya</h1>
+          <p class="lead">
+            Amati makhluk hidup dan lingkungannya secara langsung, rakit rantai makanan, coba simulasi sawah, lalu raih sertifikat atas namamu.
+          </p>
+          <div class="hero-actions">
+            <a href="#permainan" class="btn btn-primary" data-click-sound>Mulai Bermain</a>
+            <a href="#materi" class="btn btn-outline" data-click-sound>Baca Materi</a>
+          </div>
+          <p class="hero-tip">Petunjuk: Klik gambar matahari, padi, belalang, katak, atau kolam di samping untuk belajar langsung.</p>
+        </div>
+
+        <div class="diorama">
+          <div class="diorama-stage" id="dioramaStage">
+            <svg viewBox="0 0 600 360" role="img" aria-label="Diorama ekosistem sawah dan kolam interaktif">
+              <defs>
+                <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#BFE6FB"/>
+                  <stop offset="65%" stop-color="#EAF7FE"/>
+                  <stop offset="100%" stop-color="#F5FBF0"/>
+                </linearGradient>
+                <linearGradient id="hillFar" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#77B99D"/>
+                  <stop offset="100%" stop-color="#589D81"/>
+                </linearGradient>
+                <linearGradient id="pondGrad" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0%" stop-color="#38BDF8"/>
+                  <stop offset="100%" stop-color="#0284C7"/>
+                </linearGradient>
+              </defs>
+              <rect width="600" height="360" fill="url(#skyGrad)"/>
+              <g class="anim-float" opacity="0.28"><circle cx="492" cy="68" r="56" fill="#FDE047"/></g>
+              <circle cx="492" cy="68" r="30" fill="#FACC15" stroke="#D98A14" stroke-width="2.5"/>
+              <g class="anim-drift" fill="#FFFFFF" opacity="0.88">
+                <ellipse cx="102" cy="62" rx="34" ry="15"/><ellipse cx="128" cy="56" rx="26" ry="13"/>
+                <ellipse cx="330" cy="86" rx="28" ry="12"/><ellipse cx="352" cy="82" rx="20" ry="10"/>
+              </g>
+              <path d="M0 190 Q120 132 250 182 T520 165 L600 185 L600 360 L0 360 Z" fill="url(#hillFar)"/>
+              <path d="M0 215 Q170 175 340 215 T600 202 L600 360 L0 360 Z" fill="#93CE9E"/>
+              <path d="M0 245 Q220 225 400 250 T600 242 L600 360 L0 360 Z" fill="#6B9E5B"/>
+              <rect x="0" y="316" width="600" height="44" fill="#8C5D39"/>
+              <path d="M325 270 Q420 252 560 272 Q595 288 570 318 Q470 338 355 322 Q305 304 325 270 Z" fill="url(#pondGrad)" stroke="#0369A1" stroke-width="2.5"/>
+              <ellipse cx="458" cy="296" rx="24" ry="6" fill="#7DD3FC" opacity="0.45"/>
+              <g class="anim-sway">
+                <path d="M90 288 Q82 248 74 214" stroke="#15803D" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+                <path d="M90 288 Q96 245 102 210" stroke="#16A34A" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+                <path d="M132 288 Q124 248 116 214" stroke="#15803D" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+                <path d="M132 288 Q138 245 144 210" stroke="#16A34A" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+                <path d="M174 288 Q166 248 158 214" stroke="#15803D" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+                <path d="M174 288 Q180 245 186 210" stroke="#16A34A" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+                <ellipse cx="76" cy="220" rx="6" ry="3" transform="rotate(-30 76 220)" fill="#F5B73B"/>
+                <ellipse cx="142" cy="216" rx="6" ry="3" transform="rotate(30 142 216)" fill="#F5B73B"/>
+                <ellipse cx="184" cy="216" rx="6" ry="3" transform="rotate(30 184 216)" fill="#F5B73B"/>
+              </g>
+              <rect x="42" y="182" width="12" height="58" rx="4" fill="#7C4D2B"/>
+              <circle cx="48" cy="170" r="24" fill="#1E8E64"/>
+              <circle cx="30" cy="182" r="16" fill="#26A673"/>
+              <circle cx="64" cy="182" r="16" fill="#167954"/>
+            </svg>
+          </div>
+          <div class="diorama-info" id="dioramaInfo"></div>
+        </div>
+      </div>
+
+      <div class="stats-strip">
+        <div class="stat-item"><div class="stat-label">XP Belajar</div><div class="stat-val tabular" id="statXP">0</div></div>
+        <div class="stat-item"><div class="stat-label">Modul Selesai</div><div class="stat-val tabular" id="statLessons">0/3</div></div>
+        <div class="stat-item"><div class="stat-label">Rantai Makanan</div><div class="stat-val tabular" id="statChains">0/3</div></div>
+        <div class="stat-item"><div class="stat-label">Rekor Kuis</div><div class="stat-val green tabular" id="statQuiz">—</div></div>
+        <div><button type="button" class="btn btn-outline btn-sm" id="btnToggleSound">Suara Aktif</button></div>
+      </div>
+
+      <div class="roadmap" id="roadmap"></div>
+    </section>
+
+    <!-- MATERI -->
+    <section id="materi">
+      <div class="section-head">
+        <div>
+          <h2>Buku Lapangan Ekosistem</h2>
+          <p>Pelajari 3 modul singkat bergambar, lalu jawab cek cepat untuk meraih bintang.</p>
+        </div>
+        <div class="meta tabular" id="lessonProgressMeta">0 dari 3 modul selesai</div>
+      </div>
+      <div class="grid-3" id="lessonCards"></div>
+      <div class="card reader hidden anim-pop" id="lessonReader" aria-live="polite"></div>
+    </section>
+
+    <!-- PERMAINAN -->
+    <section id="permainan">
+      <div class="section-head">
+        <div>
+          <h2>Arena Permainan Seru</h2>
+          <p>Latih pemahamanmu lewat tiga permainan interaktif sambil mengumpulkan XP dan lencana.</p>
+        </div>
+        <div class="tabs" role="tablist" aria-label="Pilih permainan" id="gameTabs">
+          <button type="button" class="tab-btn active" data-tab="sorting" role="tab">Pilah Biotik &amp; Abiotik</button>
+          <button type="button" class="tab-btn" data-tab="chain" role="tab">Rakit Rantai Makanan</button>
+          <button type="button" class="tab-btn" data-tab="mission" role="tab">Misi Jaga Lingkungan</button>
+        </div>
+      </div>
+      <div id="gameContainer"></div>
+    </section>
+
+    <!-- SIMULASI -->
+    <section id="simulasi">
+      <div class="section-head">
+        <div>
+          <h2>Lab Simulasi Ekosistem Sawah</h2>
+          <p>Ubah air hujan atau jumlah hewan, lalu jalankan simulasi untuk melihat apa yang terjadi.</p>
+        </div>
+        <div class="meta tabular" id="simHeaderMeta">Hari ke-1 · ● Seimbang</div>
+      </div>
+      <div class="sim-grid">
+        <div class="card" style="display:flex;flex-direction:column;justify-content:space-between;gap:18px;">
+          <div class="sim-stage" id="simStage"></div>
+          <div class="feedback ok" id="simInsight" style="margin-top:0;display:block;"></div>
+        </div>
+        <div class="card" style="display:flex;flex-direction:column;justify-content:space-between;gap:20px;">
+          <div class="slider-group">
+            <div>
+              <h3>Coba Ubah Keadaan Sawah</h3>
+              <p class="meta" style="margin-top:2px;">Geser pengatur atau klik contoh keadaan di bawah, lalu tekan Jalankan.</p>
+            </div>
+            <div>
+              <div class="slider-label"><label for="slRain">Curah Hujan (Abiotik)</label><span class="tabular" style="color:var(--water);" id="lblRain">65%</span></div>
+              <input id="slRain" type="range" min="10" max="100" value="65" />
+            </div>
+            <div>
+              <div class="slider-label"><label for="slBelalang">Jumlah Belalang</label><span class="tabular" style="color:var(--emerald);" id="lblBelalang">55 ekor</span></div>
+              <input id="slBelalang" type="range" min="5" max="100" value="55" />
+            </div>
+            <div>
+              <div class="slider-label"><label for="slKatak">Jumlah Katak</label><span class="tabular" style="color:var(--emerald);" id="lblKatak">45 ekor</span></div>
+              <input id="slKatak" type="range" min="5" max="100" value="45" />
+            </div>
+            <div>
+              <div class="slider-label"><label for="slElang">Jumlah Elang</label><span class="tabular" style="color:var(--emerald);" id="lblElang">35 ekor</span></div>
+              <input id="slElang" type="range" min="5" max="100" value="35" />
+            </div>
+            <div style="padding-top:12px;border-top:1px solid var(--surface-soft);">
+              <div class="meta" style="margin-bottom:8px;font-weight:600;">Skenario Cepat</div>
+              <div class="grid-2" style="gap:8px;">
+                <button type="button" class="btn btn-outline btn-sm" data-preset="normal">Sawah Seimbang</button>
+                <button type="button" class="btn btn-outline btn-sm" data-preset="kemarau">Musim Kemarau</button>
+                <button type="button" class="btn btn-outline btn-sm" data-preset="elang">Elang Diburu</button>
+                <button type="button" class="btn btn-outline btn-sm" data-preset="katak">Katak Menurun</button>
+              </div>
+            </div>
+          </div>
+          <div style="display:flex;gap:10px;">
+            <button type="button" class="btn btn-primary" style="flex:1;" id="btnSimToggle">Jalankan</button>
+            <button type="button" class="btn btn-soft" id="btnSimReset">Reset</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- KUIS -->
+    <section id="kuis">
+      <div class="section-head">
+        <div>
+          <h2>Kuis &amp; Sertifikat Jelajah IPA</h2>
+          <p>Uji pemahamanmu, gunakan bantuan jika ragu, dan lihat pembahasan di setiap soal.</p>
+        </div>
+        <div class="meta tabular" id="quizBestMeta"></div>
+      </div>
+      <div id="quizContainer"></div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-inner">
+      <div><strong class="display" style="color:var(--ink);">Jelajah IPA</strong> · Media Pembelajaran Interaktif Kelas V</div>
+      <div style="font-size:0.78rem;color:var(--muted-soft);">File mandiri (satu file index.html) · Progres tersimpan otomatis di perangkat ini.</div>
+    </div>
+  </footer>
+
+  <!-- MODAL LENCANA -->
+  <div class="modal-backdrop hidden" id="badgesModal" role="dialog" aria-modal="true" aria-labelledby="badgesTitle">
+    <div class="modal anim-pop">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;padding-bottom:14px;border-bottom:1px solid var(--surface-soft);">
+        <div>
+          <div style="font-size:0.78rem;font-weight:700;color:var(--emerald);">Koleksi Pencapaian</div>
+          <h2 id="badgesTitle" style="font-size:1.5rem;margin-top:2px;">Lencana Jelajah IPA</h2>
+          <p class="meta tabular" id="badgesSummary" style="margin-top:2px;"></p>
+        </div>
+        <button type="button" class="btn btn-soft btn-sm" id="btnCloseBadges">Tutup</button>
+      </div>
+      <div class="grid-2" id="badgesGrid" style="padding:18px 0;"></div>
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;padding-top:14px;border-top:1px solid var(--surface-soft);">
+        <button type="button" class="link-btn link-danger" id="btnResetProgress">Reset semua progres belajar</button>
+        <button type="button" class="btn btn-primary btn-sm" id="btnCloseBadges2">Selesai</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast hidden anim-pop" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+  (function () {
+    "use strict";
+
+    // ================== 1. IKON SVG EKOSISTEM ==================
+    const ICONS = {
+      matahari: `<svg viewBox="0 0 64 64" fill="none"><g stroke="#E69A17" stroke-width="4" stroke-linecap="round"><line x1="32" y1="6" x2="32" y2="12"/><line x1="32" y1="52" x2="32" y2="58"/><line x1="6" y1="32" x2="12" y2="32"/><line x1="52" y1="32" x2="58" y2="32"/><line x1="13.6" y1="13.6" x2="17.8" y2="17.8"/><line x1="46.2" y1="46.2" x2="50.4" y2="50.4"/><line x1="50.4" y1="13.6" x2="46.2" y2="17.8"/><line x1="17.8" y1="46.2" x2="13.6" y2="50.4"/></g><circle cx="32" cy="32" r="15" fill="#F9C646" stroke="#D98A14" stroke-width="2.5"/><circle cx="27" cy="27" r="4" fill="#FFE79E" opacity=".8"/></svg>`,
+      air: `<svg viewBox="0 0 64 64" fill="none"><path d="M32 8C32 8 15 28 15 40C15 49.4 22.6 56 32 56C41.4 56 49 49.4 49 40C49 28 32 8 32 8Z" fill="#38BDF8" stroke="#0284C7" stroke-width="2.5" stroke-linejoin="round"/><path d="M23 39C23 44 26.5 48 31.5 48" stroke="#E0F2FE" stroke-width="3.5" stroke-linecap="round"/></svg>`,
+      tanah: `<svg viewBox="0 0 64 64" fill="none"><rect x="8" y="34" width="48" height="20" rx="6" fill="#7C5233" stroke="#5A3A22" stroke-width="2.5"/><rect x="8" y="25" width="48" height="12" rx="5" fill="#A06B43" stroke="#5A3A22" stroke-width="2.5"/><path d="M16 25C16 18 22 14 27 18C27 18 25 25 16 25Z" fill="#22A06B" stroke="#146342" stroke-width="2"/><path d="M37 25C37 18 45 14 48 20C48 20 44 25 37 25Z" fill="#1B8A5C" stroke="#146342" stroke-width="2"/></svg>`,
+      udara: `<svg viewBox="0 0 64 64" fill="none"><path d="M10 24H39C43 24 46 21 46 17.5C46 14 43 11 39.5 11C36.6 11 34 12.8 33.2 15.5" stroke="#0284C7" stroke-width="4" stroke-linecap="round"/><path d="M14 35H49C53 35 56 38 56 41.5C56 45 53 48 49.5 48C46.5 48 44 46 43.2 43.2" stroke="#38BDF8" stroke-width="4" stroke-linecap="round"/><path d="M10 45H31" stroke="#7DD3FC" stroke-width="4" stroke-linecap="round"/></svg>`,
+      batu: `<svg viewBox="0 0 64 64" fill="none"><path d="M10 46L16 25L32 16L49 23L54 46H10Z" fill="#94A3B8" stroke="#475569" stroke-width="2.5" stroke-linejoin="round"/><path d="M16 25L32 30L49 23M32 30V46" stroke="#64748B" stroke-width="2.2"/><path d="M22 21L32 18L42 22L32 27L22 21Z" fill="#CBD5E1"/></svg>`,
+      suhu: `<svg viewBox="0 0 64 64" fill="none"><path d="M27 14C27 11.2 29.2 9 32 9C34.8 9 37 11.2 37 14V36.4C40.5 38.2 43 41.8 43 46C43 52.1 38.1 57 32 57C25.9 57 21 52.1 21 46C21 41.8 23.5 38.2 27 36.4V14Z" fill="#FFF7ED" stroke="#9A3412" stroke-width="2.5"/><line x1="32" y1="22" x2="32" y2="44" stroke="#EA580C" stroke-width="5" stroke-linecap="round"/><circle cx="32" cy="46" r="7" fill="#EA580C"/></svg>`,
+      padi: `<svg viewBox="0 0 64 64" fill="none"><path d="M32 56C32 40 31 28 24 14" stroke="#15803D" stroke-width="3.2" stroke-linecap="round"/><path d="M32 56C32 39 36 27 44 16" stroke="#16A34A" stroke-width="3.2" stroke-linecap="round"/><path d="M32 56C25 46 18 40 12 36M32 56C39 46 46 41 52 38" stroke="#22C55E" stroke-width="3" stroke-linecap="round"/><ellipse cx="22" cy="18" rx="4.5" ry="2.6" transform="rotate(-35 22 18)" fill="#F5B73B" stroke="#B47109" stroke-width="1.6"/><ellipse cx="27" cy="24" rx="4.5" ry="2.6" transform="rotate(-35 27 24)" fill="#F5B73B" stroke="#B47109" stroke-width="1.6"/><ellipse cx="43" cy="19" rx="4.5" ry="2.6" transform="rotate(35 43 19)" fill="#F5B73B" stroke="#B47109" stroke-width="1.6"/><ellipse cx="38" cy="26" rx="4.5" ry="2.6" transform="rotate(35 38 26)" fill="#F5B73B" stroke="#B47109" stroke-width="1.6"/></svg>`,
+      rumput: `<svg viewBox="0 0 64 64" fill="none"><path d="M12 52C12 36 16 26 20 18C20 28 22 40 24 52" fill="#22A06B" stroke="#145A43" stroke-width="2.2"/><path d="M24 52C26 32 30 20 34 10C35 22 36 38 37 52" fill="#2DB87B" stroke="#145A43" stroke-width="2.2"/><path d="M36 52C40 36 46 26 52 20C50 32 48 42 46 52" fill="#1F9161" stroke="#145A43" stroke-width="2.2"/><line x1="8" y1="53" x2="56" y2="53" stroke="#145A43" stroke-width="3" stroke-linecap="round"/></svg>`,
+      pohon: `<svg viewBox="0 0 64 64" fill="none"><rect x="27" y="37" width="10" height="19" rx="3" fill="#8D5A36" stroke="#5A3921" stroke-width="2.2"/><circle cx="32" cy="24" r="15" fill="#1E8E64" stroke="#12583D" stroke-width="2.4"/><circle cx="20" cy="30" r="10" fill="#26A673" stroke="#12583D" stroke-width="2.2"/><circle cx="44" cy="30" r="10" fill="#1B7E58" stroke="#12583D" stroke-width="2.2"/></svg>`,
+      teratai: `<svg viewBox="0 0 64 64" fill="none"><ellipse cx="32" cy="46" rx="22" ry="8" fill="#1F9D6B" stroke="#125D40" stroke-width="2.2"/><path d="M32 40C24 40 19 32 22 24C27 26 31 32 32 40Z" fill="#F472B6" stroke="#BE185D" stroke-width="2"/><path d="M32 40C40 40 45 32 42 24C37 26 33 32 32 40Z" fill="#F472B6" stroke="#BE185D" stroke-width="2"/><path d="M32 40C26 31 27 20 32 14C37 20 38 31 32 40Z" fill="#F9A8D4" stroke="#BE185D" stroke-width="2"/><circle cx="32" cy="34" r="3" fill="#FACC15"/></svg>`,
+      alga: `<svg viewBox="0 0 64 64" fill="none"><path d="M18 52C14 42 22 34 18 24C15 18 20 12 22 10" stroke="#16A34A" stroke-width="5" stroke-linecap="round"/><path d="M33 52C38 40 28 31 34 19C36 14 33 10 31 8" stroke="#10B981" stroke-width="5" stroke-linecap="round"/><path d="M47 52C43 43 50 35 45 25" stroke="#059669" stroke-width="5" stroke-linecap="round"/><circle cx="24" cy="28" r="2.2" fill="#38BDF8"/><circle cx="40" cy="22" r="2.6" fill="#38BDF8"/></svg>`,
+      belalang: `<svg viewBox="0 0 64 64" fill="none"><path d="M21 36L14 22L8 25" stroke="#15803D" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M35 39L32 50L38 50" stroke="#15803D" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="32" cy="34" rx="18" ry="8" fill="#4ADE80" stroke="#166534" stroke-width="2.4"/><circle cx="48" cy="28" r="7" fill="#22C55E" stroke="#166534" stroke-width="2.4"/><circle cx="50.5" cy="26.5" r="2" fill="#14332B"/><path d="M51 22L57 14M47 21L50 13" stroke="#166534" stroke-width="2" stroke-linecap="round"/></svg>`,
+      ulat: `<svg viewBox="0 0 64 64" fill="none"><circle cx="15" cy="38" r="7" fill="#84CC16" stroke="#3F6212" stroke-width="2.2"/><circle cx="25" cy="33" r="8" fill="#A3E635" stroke="#3F6212" stroke-width="2.2"/><circle cx="36" cy="36" r="8" fill="#84CC16" stroke="#3F6212" stroke-width="2.2"/><circle cx="47" cy="32" r="9" fill="#65A30D" stroke="#3F6212" stroke-width="2.2"/><circle cx="50" cy="30" r="2" fill="#14332B"/><path d="M50 23L55 16M44 23L42 16" stroke="#3F6212" stroke-width="2.2" stroke-linecap="round"/></svg>`,
+      katak: `<svg viewBox="0 0 64 64" fill="none"><ellipse cx="18" cy="46" rx="8" ry="5" fill="#16A34A" stroke="#14532D" stroke-width="2.2"/><ellipse cx="46" cy="46" rx="8" ry="5" fill="#16A34A" stroke="#14532D" stroke-width="2.2"/><ellipse cx="32" cy="37" rx="17" ry="13" fill="#22C55E" stroke="#14532D" stroke-width="2.4"/><ellipse cx="32" cy="42" rx="10" ry="6" fill="#BBF7D0"/><circle cx="22" cy="23" r="6.5" fill="#22C55E" stroke="#14532D" stroke-width="2.4"/><circle cx="42" cy="23" r="6.5" fill="#22C55E" stroke="#14532D" stroke-width="2.4"/><circle cx="22" cy="23" r="2.6" fill="#14332B"/><circle cx="42" cy="23" r="2.6" fill="#14332B"/><path d="M25 33C29 36 35 36 39 33" stroke="#14532D" stroke-width="2.2" stroke-linecap="round"/></svg>`,
+      ular: `<svg viewBox="0 0 64 64" fill="none"><path d="M12 46C22 46 22 36 32 36C42 36 42 46 52 42C56 40 56 32 48 30C40 28 36 22 44 17" stroke="#A16207" stroke-width="8.5" stroke-linecap="round"/><path d="M12 46C22 46 22 36 32 36C42 36 42 46 52 42C56 40 56 32 48 30C40 28 36 22 44 17" stroke="#EAB308" stroke-width="5" stroke-linecap="round" stroke-dasharray="6 6"/><circle cx="45" cy="17" r="6.5" fill="#CA8A04" stroke="#713F12" stroke-width="2.2"/><circle cx="47" cy="15.5" r="1.8" fill="#14332B"/><path d="M51 17L57 14M55 15L58 18" stroke="#DC2626" stroke-width="2" stroke-linecap="round"/></svg>`,
+      elang: `<svg viewBox="0 0 64 64" fill="none"><path d="M8 22C18 16 26 22 32 30C38 22 46 16 56 22C50 32 42 38 32 36C22 38 14 32 8 22Z" fill="#78350F" stroke="#451A03" stroke-width="2.4" stroke-linejoin="round"/><path d="M24 34L32 52L40 34" fill="#92400E" stroke="#451A03" stroke-width="2.2" stroke-linejoin="round"/><circle cx="32" cy="24" r="6.5" fill="#FEF3C7" stroke="#451A03" stroke-width="2.2"/><circle cx="30" cy="23" r="1.5" fill="#14332B"/><circle cx="34" cy="23" r="1.5" fill="#14332B"/><path d="M30 26L32 30L34 26Z" fill="#F59E0B" stroke="#78350F" stroke-width="1.2"/></svg>`,
+      ikan: `<svg viewBox="0 0 64 64" fill="none"><path d="M10 32L20 22V42L10 32Z" fill="#FB923C" stroke="#9A3412" stroke-width="2.2" stroke-linejoin="round"/><ellipse cx="36" cy="32" rx="18" ry="11" fill="#F97316" stroke="#9A3412" stroke-width="2.4"/><path d="M30 21C34 15 41 15 42 22" fill="#FDBA74" stroke="#9A3412" stroke-width="2"/><circle cx="46" cy="30" r="2.2" fill="#14332B"/><path d="M33 25C30 30 30 34 33 39" stroke="#FED7AA" stroke-width="2.5" stroke-linecap="round"/></svg>`,
+      bangau: `<svg viewBox="0 0 64 64" fill="none"><line x1="28" y1="38" x2="26" y2="56" stroke="#B45309" stroke-width="2.8" stroke-linecap="round"/><line x1="35" y1="38" x2="39" y2="56" stroke="#B45309" stroke-width="2.8" stroke-linecap="round"/><ellipse cx="31" cy="34" rx="13" ry="8" fill="#FFFFFF" stroke="#334155" stroke-width="2.3"/><path d="M39 30C42 24 41 18 39 14" stroke="#334155" stroke-width="6" stroke-linecap="round"/><path d="M39 30C42 24 41 18 39 14" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round"/><circle cx="39" cy="13" r="4.8" fill="#FFFFFF" stroke="#334155" stroke-width="2.2"/><path d="M43 13L56 15L43 16Z" fill="#F59E0B" stroke="#B45309" stroke-width="1.5" stroke-linejoin="round"/></svg>`,
+      jamur: `<svg viewBox="0 0 64 64" fill="none"><rect x="25" y="34" width="14" height="20" rx="5" fill="#FDE68A" stroke="#78350F" stroke-width="2.3"/><path d="M12 35C12 20 21 12 32 12C43 12 52 20 52 35H12Z" fill="#DC2626" stroke="#7F1D1D" stroke-width="2.4" stroke-linejoin="round"/><circle cx="23" cy="24" r="3.5" fill="#FEF2F2"/><circle cx="37" cy="21" r="4" fill="#FEF2F2"/><circle cx="43" cy="29" r="2.6" fill="#FEF2F2"/></svg>`,
+      capung: `<svg viewBox="0 0 64 64" fill="none"><ellipse cx="22" cy="26" rx="13" ry="4.5" transform="rotate(-18 22 26)" fill="#BAE6FD" stroke="#0369A1" stroke-width="2"/><ellipse cx="42" cy="26" rx="13" ry="4.5" transform="rotate(18 42 26)" fill="#BAE6FD" stroke="#0369A1" stroke-width="2"/><rect x="29.5" y="18" width="5" height="36" rx="2.5" fill="#0284C7" stroke="#0C4A6E" stroke-width="2"/><circle cx="32" cy="17" r="4.5" fill="#0369A1"/></svg>`,
+      rusa: `<svg viewBox="0 0 64 64" fill="none"><path d="M22 24L14 11M18 17L23 13M42 24L50 11M46 17L41 13" stroke="#5C3A21" stroke-width="2.8" stroke-linecap="round"/><ellipse cx="18" cy="28" rx="6" ry="3.5" transform="rotate(-25 18 28)" fill="#C68B59" stroke="#5C3A21" stroke-width="2"/><ellipse cx="46" cy="28" rx="6" ry="3.5" transform="rotate(25 46 28)" fill="#C68B59" stroke="#5C3A21" stroke-width="2"/><path d="M20 30C20 22 44 22 44 30L40 48C38 53 26 53 24 48L20 30Z" fill="#C68B59" stroke="#5C3A21" stroke-width="2.4"/><circle cx="26" cy="34" r="2.2" fill="#14332B"/><circle cx="38" cy="34" r="2.2" fill="#14332B"/><ellipse cx="32" cy="45" rx="4.5" ry="3" fill="#451A03"/></svg>`,
+      harimau: `<svg viewBox="0 0 64 64" fill="none"><circle cx="17" cy="20" r="6" fill="#F97316" stroke="#7C2D12" stroke-width="2.2"/><circle cx="47" cy="20" r="6" fill="#F97316" stroke="#7C2D12" stroke-width="2.2"/><circle cx="32" cy="35" r="17" fill="#FB923C" stroke="#7C2D12" stroke-width="2.4"/><path d="M32 18V24M26 19L28 24M38 19L36 24M16 33H22M42 33H48" stroke="#431407" stroke-width="2.5" stroke-linecap="round"/><ellipse cx="32" cy="41" rx="8" ry="6" fill="#FFEDD5"/><circle cx="26" cy="32" r="2.3" fill="#14332B"/><circle cx="38" cy="32" r="2.3" fill="#14332B"/><path d="M29 38L32 42L35 38Z" fill="#7C2D12"/></svg>`,
+      daun: `<svg viewBox="0 0 64 64" fill="none"><path d="M14 48C14 24 30 12 52 12C52 34 40 50 16 50" fill="#4ADE80" stroke="#14532D" stroke-width="2.5" stroke-linejoin="round"/><path d="M12 52L42 22" stroke="#14532D" stroke-width="2.6" stroke-linecap="round"/></svg>`,
+      sampah: `<svg viewBox="0 0 64 64" fill="none"><rect x="20" y="21" width="24" height="33" rx="4" fill="#E2E8F0" stroke="#334155" stroke-width="2.4"/><path d="M16 21H48M27 21V15H37V21M28 31V45M36 31V45" stroke="#334155" stroke-width="2.5" stroke-linecap="round"/></svg>`,
+      bibit: `<svg viewBox="0 0 64 64" fill="none"><ellipse cx="32" cy="52" rx="18" ry="5" fill="#92400E"/><path d="M32 51V26" stroke="#15803D" stroke-width="3.5" stroke-linecap="round"/><path d="M32 34C21 34 15 26 16 17C26 17 32 24 32 34Z" fill="#4ADE80" stroke="#14532D" stroke-width="2.2"/><path d="M32 29C43 29 49 21 48 12C38 12 32 19 32 29Z" fill="#22C55E" stroke="#14532D" stroke-width="2.2"/></svg>`,
+      keran: `<svg viewBox="0 0 64 64" fill="none"><path d="M14 28H38C43 28 46 31 46 36V38" stroke="#475569" stroke-width="8" stroke-linecap="round"/><path d="M26 24V15M18 15H34" stroke="#0284C7" stroke-width="4" stroke-linecap="round"/><path d="M46 42C46 42 40 49 40 53C40 56.3 42.7 59 46 59C49.3 59 52 56.3 52 53C52 49 46 42 46 42Z" fill="#38BDF8" stroke="#0284C7" stroke-width="2"/></svg>`,
+    };
+
+    // ================== 2. DATA KURIKULUM KELAS V ==================
+    const HOTSPOTS = [
+      { id: "sun", label: "Cahaya Matahari", cat: "Abiotik", role: "Sumber energi utama", fact: "Tumbuhan padi memakai cahaya matahari untuk fotosintesis sehingga bisa membuat makanan sendiri.", icon: "matahari", x: 82, y: 18 },
+      { id: "eagle", label: "Elang Jawa", cat: "Biotik", role: "Pemangsa puncak", fact: "Elang membantu menjaga keseimbangan sawah dengan memangsa ular atau tikus agar jumlahnya tidak berlebihan.", icon: "elang", x: 34, y: 22 },
+      { id: "paddy", label: "Tanaman Padi", cat: "Biotik", role: "Produsen (pembuat makanan)", fact: "Padi adalah penghasil makanan pertama di sawah. Banyak hewan bergantung pada padi.", icon: "padi", x: 24, y: 66 },
+      { id: "hopper", label: "Belalang Hijau", cat: "Biotik", role: "Konsumen I (pemakan tumbuhan)", fact: "Belalang makan daun padi. Lalu belalang menjadi makanan bagi katak di sawah.", icon: "belalang", x: 42, y: 59 },
+      { id: "frog", label: "Katak Sawah", cat: "Biotik", role: "Konsumen II", fact: "Katak membantu petani dengan memakan serangga seperti belalang dan nyamuk.", icon: "katak", x: 61, y: 68 },
+      { id: "water", label: "Air Kolam", cat: "Abiotik", role: "Pendukung kehidupan", fact: "Air adalah benda tak hidup tempat ikan berenang, katak bertelur, dan sumber minum tumbuhan.", icon: "air", x: 78, y: 80 },
+      { id: "mushroom", label: "Jamur Tanah", cat: "Biotik", role: "Pengurai (pembusuk sisa)", fact: "Jamur menguraikan daun kering dan sisa hewan agar tanah kembali subur untuk tanaman.", icon: "jamur", x: 15, y: 82 }
+    ];
+
+    const LESSONS = [
+      {
+        id: "pengenalan", num: "01", title: "Mengenal Ekosistem", desc: "Pelajari pengertian ekosistem serta peran komponen biotik dan abiotik di sekitar kita.", dur: "3 Menit", icon: "pohon",
+        slides: [
+          { title: "Apa Itu Ekosistem?", sum: "Ekosistem adalah hubungan timbal balik antara makhluk hidup dengan lingkungan tempat tinggalnya.", pts: [["Saling membutuhkan", "Tumbuhan perlu air dan cahaya matahari, hewan perlu tumbuhan dan udara untuk hidup."], ["Ada di sekitar kita", "Kebun sekolah, kolam ikan, sawah, sungai, dan hutan adalah contoh ekosistem."]], tipTitle: "Ingat selalu", tip: "Satu ekosistem berisi makhluk hidup dan juga benda tak hidup yang menopang kehidupan.", icons: ["matahari","pohon","katak","air","tanah"] },
+          { title: "Biotik vs Abiotik", sum: "Semua unsur dalam ekosistem terbagi menjadi dua kelompok besar.", pts: [["Biotik (Makhluk Hidup)", "Bisa bernapas, tumbuh, dan berkembang biak: manusia, hewan, tumbuhan, jamur."], ["Abiotik (Benda Tak Hidup)", "Benda dan faktor alam pendukung hidup: cahaya matahari, air, udara, tanah, batu, suhu."]], tipTitle: "Cara cepat membedakan", tip: "Tanyakan: apakah bisa tumbuh, makan, atau bernapas? Jika ya, itu Biotik!", icons: ["padi","belalang","jamur","matahari","air","batu"] },
+          { title: "Contoh Ekosistem di Indonesia", sum: "Setiap tempat punya penghuni dan lingkungan alam yang khas.", pts: [["Ekosistem Sawah", "Padi, belalang, katak, ular, dan elang hidup bersama air irigasi, tanah, dan sinar matahari."], ["Kolam & Hutan", "Di kolam ada ikan dan teratai. Di hutan ada pohon tinggi, rusa, harimau, dan jamur."]], tipTitle: "Tahukah kamu?", tip: "Hutan di Indonesia punya sangat banyak jenis hewan dan tumbuhan yang tidak ada di negara lain.", icons: ["padi","teratai","rusa"] }
+        ],
+        check: { q: "Manakah kelompok berikut yang semuanya termasuk komponen abiotik?", opts: ["Air, cahaya matahari, dan tanah", "Pohon mangga, batu, dan udara", "Ikan mas, teratai, dan katak"], c: 0, why: "Air, cahaya matahari, dan tanah adalah benda serta faktor alam tak hidup (abiotik)." }
+      },
+      {
+        id: "rantai", num: "02", title: "Rantai Makanan", desc: "Pahami urutan makan dan dimakan serta bagaimana energi berpindah dari matahari.", dur: "4 Menit", icon: "belalang",
+        slides: [
+          { title: "Urutan Makan dan Dimakan", sum: "Rantai makanan adalah urutan peristiwa makan dan dimakan yang memindahkan energi.", pts: [["Dimulai dari matahari", "Tumbuhan hijau menangkap cahaya matahari untuk membuat makanan lewat fotosintesis."], ["Contoh di sawah", "Padi dimakan belalang, belalang dimakan katak, katak dimakan ular, ular dimakan elang."]], tipTitle: "Arti tanda panah (→)", tip: 'Tanda panah artinya "dimakan oleh" dan menunjukkan arah mengalirnya energi.', icons: ["padi","belalang","katak","ular","elang"] },
+          { title: "Tiga Peran Penting", sum: "Setiap makhluk hidup punya tugas khusus agar energi terus berputar.", pts: [["Produsen", "Makhluk hidup pembuat makanan sendiri, seperti padi, rumput, pohon, dan alga."], ["Konsumen & Pengurai", "Konsumen makan makhluk hidup lain. Pengurai (jamur & bakteri) menyuburkan tanah dari sisa makhluk hidup."]], tipTitle: "Mengapa pengurai hebat?", tip: "Tanpa pengurai, sampah daun dan sisa hewan akan menumpuk serta tanah kurang subur.", icons: ["rumput","katak","jamur"] },
+          { title: "Energi di Alam", sum: "Jumlah tumbuhan (produsen) selalu lebih banyak daripada pemangsa puncak.", pts: [["Butuh banyak produsen", "Satu elang membutuhkan ekosistem dengan banyak padi dan belalang di bawahnya."], ["Saling terhubung", "Jika satu hewan berkurang banyak, makhluk lain di atas dan bawahnya ikut terpengaruh."]], tipTitle: "Coba di Simulasi", tip: "Di Lab Simulasi, kamu bisa menguji sendiri jika elang atau katak berkurang!", icons: ["padi","belalang","katak","elang"] }
+        ],
+        check: { q: "Dalam rantai makanan, jamur dan bakteri bertugas sebagai ...", opts: ["Produsen (pembuat makanan)", "Konsumen tingkat I", "Pengurai (menguraikan sisa makhluk hidup)"], c: 2, why: "Jamur dan bakteri menguraikan daun kering atau sisa hewan agar tanah kembali subur." }
+      },
+      {
+        id: "seimbang", num: "03", title: "Menjaga Keseimbangan", desc: "Temukan penyebab gangguan ekosistem dan aksi sederhana untuk merawat lingkungan.", dur: "3 Menit", icon: "bibit",
+        slides: [
+          { title: "Saat Ekosistem Terganggu", sum: "Ekosistem seimbang jika jumlah produsen, konsumen, dan pengurai berada dalam keadaan sehat.", pts: [["Perburuan liar", "Jika elang atau ular diburu, jumlah tikus atau belalang meningkat dan merusak panen."], ["Sampah & polusi air", "Sampah plastik di sungai meracuni ikan dan menghambat tumbuhan air."]], tipTitle: "Efek berantai", tip: "Menghilangkan satu makhluk hidup saja bisa mengganggu seluruh rantai makanan di sekitarnya.", icons: ["elang","belalang","padi"] },
+          { title: "Aksi Nyata Pelajar Kelas V", sum: "Kita bisa merawat keseimbangan ekosistem mulai dari rumah dan sekolah.", pts: [["Pilah sampah & tanam pohon", "Pilah sampah daun untuk kompos. Menanam pohon menghasilkan oksigen dan tempat tinggal burung."], ["Hemat air & jaga hewan", "Tutup keran rapat setelah dipakai dan jangan merusak sarang burung."]], tipTitle: "Mulai hari ini", tip: "Satu botol minum guna ulang dan satu tanaman yang kamu rawat sudah sangat berarti bagi bumi.", icons: ["sampah","bibit","keran"] }
+        ],
+        check: { q: "Jika katak di sawah habis diburu, apa yang paling mungkin terjadi?", opts: ["Jumlah belalang meningkat pesat dan merusak padi", "Tanaman padi tumbuh jauh lebih subur", "Jumlah ular sawah langsung bertambah banyak"], c: 0, why: "Katak memangsa belalang. Tanpa katak, belalang tak terkendali sehingga daun padi habis dimakan." }
+      }
+    ];
+
+    const SORTING_ITEMS = [
+      { id: "s1", name: "Tanaman Padi", cat: "biotik", icon: "padi", hint: "Bisa tumbuh tinggi dan menghasilkan bulir beras.", why: "Padi adalah tumbuhan yang hidup, tumbuh, dan berfotosintesis (biotik)." },
+      { id: "s2", name: "Cahaya Matahari", cat: "abiotik", icon: "matahari", hint: "Menyinari bumi dan memberi energi panas serta terang.", why: "Cahaya matahari adalah faktor alam tak hidup (abiotik)." },
+      { id: "s3", name: "Katak Sawah", cat: "biotik", icon: "katak", hint: "Hewan yang melompat dan memakan serangga.", why: "Katak bernapas, makan, dan berkembang biak (biotik)." },
+      { id: "s4", name: "Air Sungai", cat: "abiotik", icon: "air", hint: "Mengalir terus dan tidak bernapas.", why: "Air adalah benda tak hidup pendukung kehidupan (abiotik)." },
+      { id: "s5", name: "Jamur Tanah", cat: "biotik", icon: "jamur", hint: "Tumbuh di tempat lembap untuk menguraikan daun kering.", why: "Jamur adalah makhluk hidup pengurai yang bisa tumbuh (biotik)." },
+      { id: "s6", name: "Batu Kali", cat: "abiotik", icon: "batu", hint: "Keras, tidak tumbuh, dan tidak perlu makan.", why: "Batu adalah benda mati (abiotik)." },
+      { id: "s7", name: "Belalang Hijau", cat: "biotik", icon: "belalang", hint: "Serangga pemakan daun di kebun dan sawah.", why: "Belalang adalah hewan makhluk hidup (biotik)." },
+      { id: "s8", name: "Udara / Oksigen", cat: "abiotik", icon: "udara", hint: "Tidak terlihat, dihirup manusia dan hewan saat bernapas.", why: "Udara adalah gas tak hidup yang dibutuhkan untuk bernapas (abiotik)." },
+      { id: "s9", name: "Ikan Mas", cat: "biotik", icon: "ikan", hint: "Berenang memakai sirip di dalam kolam.", why: "Ikan adalah hewan hidup yang bernapas dengan insang (biotik)." },
+      { id: "s10", name: "Tanah Subur", cat: "abiotik", icon: "tanah", hint: "Tempat akar tumbuhan berdiri dan menyerap mineral.", why: "Tanah mineral adalah komponen tak hidup (abiotik)." },
+      { id: "s11", name: "Pohon Beringin", cat: "biotik", icon: "pohon", hint: "Berakar kuat, berdaun rindang, dan menghasilkan oksigen.", why: "Pohon beringin adalah tumbuhan hidup (biotik)." },
+      { id: "s12", name: "Suhu Udara", cat: "abiotik", icon: "suhu", hint: "Menunjukkan panas atau sejuknya suatu tempat.", why: "Suhu adalah keadaan fisik tak hidup (abiotik)." }
+    ];
+
+    const CHAINS = {
+      sawah: {
+        id: "sawah", title: "Ekosistem Sawah", note: "Cahaya matahari memberi energi pada padi untuk memulai rantai makanan.",
+        list: [
+          { id: "padi", name: "Padi", role: "Produsen", explain: "membuat makanan", icon: "padi", clue: "Tumbuhan yang membuat makanan sendiri lewat fotosintesis.", eat: "Menyerap sinar matahari" },
+          { id: "belalang", name: "Belalang", role: "Konsumen I", explain: "makan tumbuhan", icon: "belalang", clue: "Serangga hijau pemakan daun padi.", eat: "Memakan daun padi" },
+          { id: "katak", name: "Katak", role: "Konsumen II", explain: "makan Konsumen I", icon: "katak", clue: "Hewan sawah pemangsa serangga.", eat: "Memakan belalang" },
+          { id: "ular", name: "Ular Sawah", role: "Konsumen III", explain: "pemangsa berikutnya", icon: "ular", clue: "Pemangsa katak dan tikus sawah.", eat: "Memakan katak" },
+          { id: "jamur", name: "Jamur", role: "Pengurai", explain: "menguraikan sisa", icon: "jamur", clue: "Menguraikan sisa makhluk hidup jadi tanah subur.", eat: "Menguraikan sisa" }
+        ]
+      },
+      kolam: {
+        id: "kolam", title: "Ekosistem Kolam", note: "Di air tawar, alga dan tumbuhan air berperan sebagai pembuat makanan.",
+        list: [
+          { id: "alga", name: "Alga Hijau", role: "Produsen", explain: "membuat makanan", icon: "alga", clue: "Tumbuhan air kecil pembuat makanan dari cahaya.", eat: "Fotosintesis di air" },
+          { id: "ulat", name: "Jentik Air", role: "Konsumen I", explain: "makan tumbuhan", icon: "ulat", clue: "Hewan kecil pemakan alga di air.", eat: "Memakan alga" },
+          { id: "ikan", name: "Ikan Kecil", role: "Konsumen II", explain: "makan Konsumen I", icon: "ikan", clue: "Berenang mencari jentik di antara teratai.", eat: "Memakan jentik" },
+          { id: "bangau", name: "Burung Bangau", role: "Konsumen III", explain: "pemangsa berikutnya", icon: "bangau", clue: "Burung berkaki panjang pemangsa ikan.", eat: "Memakan ikan" },
+          { id: "jamur2", name: "Jamur Air", role: "Pengurai", explain: "menguraikan sisa", icon: "jamur", clue: "Menguraikan sisa makhluk di dasar kolam.", eat: "Menguraikan sisa" }
+        ]
+      },
+      hutan: {
+        id: "hutan", title: "Ekosistem Hutan", note: "Hutan yang lebat menopang banyak hewan hingga pemangsa puncak.",
+        list: [
+          { id: "rumput", name: "Rumput & Daun", role: "Produsen", explain: "membuat makanan", icon: "rumput", clue: "Tumbuhan hijau penghasil makanan di hutan.", eat: "Fotosintesis" },
+          { id: "rusa", name: "Rusa", role: "Konsumen I", explain: "makan tumbuhan", icon: "rusa", clue: "Hewan pemakan daun dan rumput di hutan.", eat: "Memakan daun" },
+          { id: "harimau", name: "Harimau", role: "Konsumen II", explain: "makan Konsumen I", icon: "harimau", clue: "Hewan pemangsa rusa di dalam hutan.", eat: "Memangsa rusa" },
+          { id: "jamur3", name: "Jamur Hutan", role: "Pengurai", explain: "menguraikan sisa", icon: "jamur", clue: "Mengembalikan nutrisi sisa hewan ke tanah.", eat: "Menguraikan sisa" }
+        ]
+      }
+    };
+
+    const MISSIONS = [
+      { title: "Sampah di Aliran Sungai", loc: "Sungai dekat sekolah", icon: "sampah", story: "Sepulang sekolah, banyak botol plastik menyumbat sungai tempat ikan kecil hidup.", choices: [
+        { label: "Ajak teman bersih-bersih & pilah sampah", desc: "Mengumpulkan sampah bersama guru piket.", ok: true, c: 18, b: 12, k: 14, head: "Pilihan hebat!", body: "Air sungai kembali jernih sehingga ikan dan tumbuhan air bisa hidup sehat.", tip: "Bawa botol minum sendiri untuk mengurangi sampah plastik." },
+        { label: "Biarkan saja karena bukan sampahku", desc: "Langsung pulang tanpa memberi tahu siapa pun.", ok: false, c: -15, b: -12, k: -10, head: "Dampaknya kurang baik", body: "Sampah plastik menumpuk, menyumbat air, dan membahayakan ikan.", tip: "Laporkan kepada guru atau orang dewasa bila melihat sungai kotor." }
+      ]},
+      { title: "Hama Belalang di Sawah", loc: "Sawah Pak Budi", icon: "belalang", story: "Belalang bertambah banyak karena katak sawah sering ditangkap. Pak Budi bingung menyelamatkan padinya.", choices: [
+        { label: "Lindungi katak & kurangi racun serangga", desc: "Menjaga pemangsa alami belalang agar seimbang lagi.", ok: true, c: 12, b: 16, k: 18, head: "Pemikiran hebat!", body: "Katak adalah pengendali hama alami sehingga tanah dan air tidak tercemar.", tip: "Menjaga rantai makanan lebih aman daripada racun serangga berlebihan." },
+        { label: "Semprot racun serangga berlebihan setiap hari", desc: "Berharap semua serangga mati cepat.", ok: false, c: -16, b: -14, k: -14, head: "Hati-hati, ini merusak alam", body: "Racun ikut membunuh lebah dan mencemari tanah serta air kolam.", tip: "Gunakan cara alami dulu untuk mengendalikan hama." }
+      ]},
+      { title: "Halaman Belakang Kelas Gersang", loc: "Kebun sekolah", icon: "bibit", story: "Ada lahan kosong yang panas di belakang kelas. Saat hujan, tanahnya mudah terbawa air.", choices: [
+        { label: "Tanam pohon rindang & bunga", desc: "Membuat sudut hijau bersama teman sekelas.", ok: true, c: 12, b: 18, k: 15, head: "Halaman jadi hidup!", body: "Akar pohon menahan tanah saat hujan, daun memberi oksigen, dan bunga mengundang kupu-kupu.", tip: "Tanaman kecil di pot sudah membantu udara lebih sejuk." },
+        { label: "Tutup semua halaman dengan semen", desc: "Supaya tidak kotor dan tidak perlu dirawat.", ok: false, c: -6, b: -16, k: -12, head: "Air hujan sulit meresap", body: "Lahan bersemen penuh mengurangi resapan air dan tempat tinggal hewan kecil.", tip: "Sisakan tanah terbuka hijau di sekitar rumah atau sekolah." }
+      ]},
+      { title: "Keran Air Mengalir Terus", loc: "Area cuci tangan", icon: "keran", story: "Saat istirahat, keran cuci tangan mengalir deras padahal tidak ada yang memakai.", choices: [
+        { label: "Segera tutup keran dengan rapat", desc: "Menghemat air bersih untuk semua makhluk.", ok: true, c: 10, b: 8, k: 14, head: "Langkah kecil, manfaat besar!", body: "Air adalah benda abiotik utama. Menghematnya menjaga cadangan air bersih.", tip: "Matikan keran saat sedang menyabuni tangan atau menggosok gigi." },
+        { label: "Lanjut bermain saja", desc: "Menganggap air tidak akan habis.", ok: false, c: -8, b: -8, k: -12, head: "Air bersih sangat berharga", body: "Membuang air mengurangi cadangan air dan membuat genangan tidak sehat.", tip: "Selalu cek keran sebelum meninggalkan wastafel." }
+      ]},
+      { title: "Daun Kering Menumpuk", loc: "Taman sekolah", icon: "daun", story: "Pohon beringin menggugurkan banyak daun kering di taman sekolah.", choices: [
+        { label: "Olah menjadi pupuk kompos alami", desc: "Biarkan jamur dan bakteri menguraikannya jadi penyubur tanah.", ok: true, c: 14, b: 12, k: 16, head: "Cerdas! Membantu pengurai", body: "Kompos menyuburkan tanah tanpa asap polusi udara.", tip: "Daun kering dan sisa buah bisa dijadikan kompos di rumah." },
+        { label: "Bakar daun kering di dekat pohon", desc: "Agar daun cepat hilang.", ok: false, c: -16, b: -10, k: -10, head: "Asap mengganggu udara bersih", body: "Asap pembakaran mencemari udara dan mengganggu pernapasan.", tip: "Hindari membakar sampah daun atau plastik." }
+      ]}
+    ];
+
+    const QUIZ_BANK = [
+      { id: "q1", topic: "Mengenal Ekosistem", icon: "pohon", q: "Apa yang dimaksud dengan ekosistem?", opts: ["Hubungan timbal balik antara makhluk hidup dengan lingkungannya", "Tempat khusus untuk menyimpan makanan hewan", "Kumpulan benda mati di dalam tanah saja"], c: 0, why: "Ekosistem melibatkan interaksi antara makhluk hidup (biotik) dan benda tak hidup (abiotik)." },
+      { id: "q2", topic: "Mengenal Ekosistem", icon: "pohon", q: "Manakah yang termasuk komponen biotik?", opts: ["Air sungai", "Batu kali", "Pohon mangga"], c: 2, why: "Pohon mangga adalah makhluk hidup yang tumbuh dan bernapas." },
+      { id: "q3", topic: "Mengenal Ekosistem", icon: "matahari", q: "Manakah contoh komponen abiotik berikut ini?", opts: ["Capung", "Cahaya matahari", "Rumput"], c: 1, why: "Cahaya matahari adalah faktor alam tak hidup." },
+      { id: "q4", topic: "Rantai Makanan", icon: "padi", q: "Dalam rantai makanan, tumbuhan hijau berperan sebagai ...", opts: ["Produsen (pembuat makanan)", "Konsumen akhir", "Pengurai"], c: 0, why: "Tumbuhan membuat makanannya sendiri lewat fotosintesis." },
+      { id: "q5", topic: "Keseimbangan Alam", icon: "bibit", q: "Salah satu cara menjaga keseimbangan ekosistem adalah ...", opts: ["Membuang sampah ke sungai", "Menebang semua pohon", "Menjaga kebersihan lingkungan & merawat tanaman"], c: 2, why: "Lingkungan bersih dan hijau membantu semua makhluk hidup sehat." },
+      { id: "q6", topic: "Rantai Makanan", icon: "katak", q: "Urutan rantai makanan di sawah yang tepat adalah ...", opts: ["Padi → belalang → katak → ular", "Belalang → padi → ular → katak", "Katak → padi → belalang → ular"], c: 0, why: "Padi dimakan belalang, belalang dimakan katak, lalu ular." },
+      { id: "q7", topic: "Rantai Makanan", icon: "jamur", q: "Makhluk yang menguraikan sisa daun kering & hewan mati disebut ...", opts: ["Produsen", "Pengurai (jamur dan bakteri)", "Konsumen I"], c: 1, why: "Jamur dan bakteri menguraikan sisa makhluk hidup agar tanah subur lagi." },
+      { id: "q8", topic: "Rantai Makanan", icon: "bangau", q: 'Dalam "Alga → Ikan kecil → Bangau", burung bangau berperan sebagai ...', opts: ["Produsen", "Konsumen I", "Konsumen II"], c: 2, why: "Alga produsen, ikan konsumen I, dan bangau konsumen II." },
+      { id: "q9", topic: "Keseimbangan Alam", icon: "elang", q: "Jika elang berkurang karena diburu, apa yang paling mungkin terjadi di sawah?", opts: ["Jumlah ular atau tikus meningkat terlalu banyak", "Semua pohon berubah jadi batu", "Air hujan berhenti selamanya"], c: 0, why: "Berkurangnya pemangsa puncak membuat jumlah mangsanya naik pesat." },
+      { id: "q10", topic: "Mengenal Ekosistem", icon: "air", q: "Mengapa air dan udara sangat penting bagi makhluk hidup?", opts: ["Tempat bermain ikan saja", "Untuk minum, bernapas, dan tumbuh", "Karena air bisa berkembang biak"], c: 1, why: "Air, udara, tanah, dan matahari adalah kebutuhan dasar makhluk hidup." },
+      { id: "q11", topic: "Keseimbangan Alam", icon: "daun", q: "Mengolah daun kering jadi kompos lebih baik daripada membakarnya karena ...", opts: ["Menyuburkan tanah tanpa asap polusi", "Membuat halaman lebih panas", "Menghilangkan bakteri pengurai"], c: 0, why: "Kompos menghasilkan pupuk alami dan menjaga udara tetap bersih." },
+      { id: "q12", topic: "Rantai Makanan", icon: "belalang", q: "Arti tanda panah (→) pada gambar rantai makanan adalah ...", opts: ["Hidup bersama", "Dimakan oleh / arah perpindahan energi", "Lebih besar daripada"], c: 1, why: "Tanda panah menunjuk dari makhluk yang dimakan ke pemangsanya." }
+    ];
+
+    const BADGES = [
+      { id: "b-materi", title: "Penjelajah Materi", desc: "Menyelesaikan semua 3 modul materi.", hint: "Selesaikan semua 3 modul materi.", icon: "pohon" },
+      { id: "b-sort", title: "Ahli Biotik & Abiotik", desc: "Meraih skor ≥ 60 di game Pilah.", hint: "Raih skor ≥ 60 di Pilah Biotik & Abiotik.", icon: "capung" },
+      { id: "b-chain", title: "Arsitek Rantai Makanan", desc: "Berhasil merakit ≥ 2 ekosistem.", hint: "Selesaikan ≥ 2 ekosistem Rakit Rantai.", icon: "belalang" },
+      { id: "b-mission", title: "Penjaga Lingkungan", desc: "Menyelesaikan Misi Jaga Lingkungan.", hint: "Selesaikan semua cerita Misi Lingkungan.", icon: "bibit" },
+      { id: "b-sim", title: "Ilmuwan Cilik", desc: "Mencoba eksperimen di Lab Simulasi.", hint: "Ubah pengatur atau jalankan Simulasi.", icon: "matahari" },
+      { id: "b-quiz", title: "Juara Ekosistem", desc: "Meraih nilai kuis minimal 80/100.", hint: "Raih nilai ≥ 80/100 di Kuis.", icon: "elang" }
+    ];
+
+    // ================== 3. AUDIO & SUARA BACA ==================
+    let audioCtx = null;
+    function tone(freq, dur, type = "triangle", vol = 0.08, delay = 0) {
+      if (!state.sound) return;
+      try {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        if (!audioCtx) audioCtx = new AC();
+        if (audioCtx.state === "suspended") audioCtx.resume();
+        const t = audioCtx.currentTime + delay;
+        const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+        o.type = type; o.frequency.setValueAtTime(freq, t);
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.exponentialRampToValueAtTime(vol, t + 0.015);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+        o.connect(g); g.connect(audioCtx.destination);
+        o.start(t); o.stop(t + dur + 0.02);
+      } catch (e) {}
+    }
+    const sfxClick = () => tone(520, 0.06, "triangle", 0.045);
+    const sfxOk = () => { tone(523, 0.13); tone(659, 0.15, "triangle", 0.08, 0.08); tone(784, 0.22, "sine", 0.08, 0.16); };
+    const sfxErr = () => { tone(260, 0.15, "sine", 0.07); tone(210, 0.22, "sine", 0.06, 0.1); };
+    const sfxWin = () => [523, 659, 784, 1046].forEach((f, i) => tone(f, i === 3 ? 0.36 : 0.13, "triangle", 0.08, i * 0.09));
+
+    function speak(text) {
+      if (!("speechSynthesis" in window)) return;
+      try {
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = "id-ID"; u.rate = 0.94;
+        const v = window.speechSynthesis.getVoices().find(x => x.lang.toLowerCase().startsWith("id"));
+        if (v) u.voice = v;
+        window.speechSynthesis.speak(u);
+      } catch (e) {}
+    }
+
+    // ================== 4. PENYIMPANAN LOKAL ==================
+    const KEY = "jelajah_ipa_index_single_v1";
+    const defState = () => ({
+      name: "", xp: 0, sound: true, lessons: [], sortBest: 0, sortStreak: 0,
+      chains: [], missionDone: false, missionBest: 0, simTried: false,
+      quizBest: 0, quizTotal: 0, quizCount: 0, badges: []
+    });
+    let state = defState();
+    try {
+      const saved = JSON.parse(localStorage.getItem(KEY) || "null");
+      if (saved) state = Object.assign(defState(), saved);
+    } catch (e) {}
+
+    function persist() {
+      const before = new Set(state.badges);
+      if (state.lessons.length >= 3 && !before.has("b-materi")) state.badges.push("b-materi");
+      if (state.sortBest >= 60 && !before.has("b-sort")) state.badges.push("b-sort");
+      if (state.chains.length >= 2 && !before.has("b-chain")) state.badges.push("b-chain");
+      if (state.missionDone && !before.has("b-mission")) state.badges.push("b-mission");
+      if (state.simTried && !before.has("b-sim")) state.badges.push("b-sim");
+      if (state.quizBest >= 80 && !before.has("b-quiz")) state.badges.push("b-quiz");
+
+      const added = state.badges.find(id => !before.has(id));
+      if (added) {
+        const b = BADGES.find(x => x.id === added);
+        if (b) { showToast("Lencana baru terbuka: " + b.title + "!"); sfxWin(); }
+      }
+      try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
+      renderStats();
+    }
+
+    let toastTimer;
+    function showToast(msg) {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.remove("hidden");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add("hidden"), 3200);
+    }
+
+    function shuffle(arr) {
+      const c = arr.slice();
+      for (let i = c.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [c[i], c[j]] = [c[j], c[i]];
+      }
+      return c;
+    }
+
+    // ================== 5. HEADER, STATS, ROADMAP, DIORAMA ==================
+    function renderStats() {
+      document.getElementById("btnOpenBadges").textContent = `Lencana (${state.badges.length}/6)`;
+      document.getElementById("statXP").textContent = state.xp;
+      document.getElementById("statLessons").textContent = `${state.lessons.length}/3`;
+      document.getElementById("statChains").textContent = `${state.chains.length}/3`;
+      document.getElementById("statQuiz").textContent = state.quizBest > 0 ? `${state.quizBest}/100` : "—";
+      document.getElementById("btnToggleSound").textContent = state.sound ? "Suara Aktif" : "Suara Senyap";
+      document.getElementById("lessonProgressMeta").textContent = `${state.lessons.length} dari 3 modul selesai`;
+      document.getElementById("quizBestMeta").textContent = state.quizBest > 0 ? `Nilai terbaik: ${state.quizBest}/100 (${state.quizTotal} soal)` : "";
+
+      const steps = [
+        { n: "1", t: "Baca Materi", d: "Pahami biotik, abiotik, & rantai makanan", h: "#materi", done: state.lessons.length >= 3 },
+        { n: "2", t: "Main 3 Game", d: "Latih ilmu lewat pilih, rakit, & misi", h: "#permainan", done: state.sortBest > 0 || state.chains.length > 0 },
+        { n: "3", t: "Coba Simulasi", d: "Lihat dampak hujan & hewan di sawah", h: "#simulasi", done: state.simTried },
+        { n: "4", t: "Ikut Kuis", d: "Raih nilai terbaik & sertifikat nama", h: "#kuis", done: state.quizCount > 0 }
+      ];
+      document.getElementById("roadmap").innerHTML = steps.map(s => `
+        <a href="${s.h}" class="step-card ${s.done ? "done" : ""}" data-click-sound>
+          <span class="step-num tabular">${s.done ? "✓" : s.n}</span>
+          <div><strong>${s.t}</strong><span>${s.d}</span></div>
+        </a>
+      `).join("");
+    }
+
+    let selSpot = HOTSPOTS[2];
+    const foundSpots = new Set([HOTSPOTS[2].id]);
+    function renderDiorama() {
+      const stage = document.getElementById("dioramaStage");
+      stage.querySelectorAll(".hotspot").forEach(el => el.remove());
+      HOTSPOTS.forEach(spot => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = `hotspot ${selSpot.id === spot.id ? "selected" : foundSpots.has(spot.id) ? "found" : ""}`;
+        b.style.left = spot.x + "%";
+        b.style.top = spot.y + "%";
+        b.setAttribute("aria-label", `Amati ${spot.label} (${spot.cat})`);
+        b.innerHTML = ICONS[spot.icon];
+        b.onclick = () => {
+          sfxClick();
+          selSpot = spot;
+          foundSpots.add(spot.id);
+          state.xp += 2;
+          persist();
+          renderDiorama();
+        };
+        stage.appendChild(b);
+      });
+      document.getElementById("dioramaInfo").innerHTML = `
+        <div class="icon-box">${ICONS[selSpot.icon]}</div>
+        <div>
+          <div class="meta tabular">
+            <span style="font-weight:700;color:${selSpot.cat === "Biotik" ? "var(--emerald)" : "var(--water)"}">${selSpot.cat}</span>
+            · ${selSpot.role} · ${foundSpots.size}/${HOTSPOTS.length} diamati
+          </div>
+          <h3>${selSpot.label}</h3>
+          <p>${selSpot.fact}</p>
+        </div>`;
+    }
+
+    // ================== 6. MODUL MATERI ==================
+    let activeLesson = null, slideIdx = 0, checkPicked = null;
+    function renderLessons() {
+      document.getElementById("lessonCards").innerHTML = LESSONS.map(m => {
+        const done = state.lessons.includes(m.id);
+        const open = activeLesson && activeLesson.id === m.id;
+        return `
+          <article class="lesson-card ${open ? "open" : ""}">
+            <div class="lesson-top">
+              <div class="lesson-icon">${ICONS[m.icon]}</div>
+              <span class="meta tabular">${m.num} · ${m.dur}</span>
+            </div>
+            <h3>${m.title}</h3>
+            <p>${m.desc}</p>
+            <div class="lesson-foot">
+              <span class="meta" style="color:${done ? "var(--emerald)" : "var(--muted-soft)"};font-weight:600;">${done ? "✓ Selesai" : "Belum dibaca"}</span>
+              <button type="button" class="btn btn-primary btn-sm" data-open-lesson="${m.id}">${done ? "Baca Lagi" : "Pelajari"}</button>
+            </div>
+          </article>`;
+      }).join("");
+
+      document.querySelectorAll("[data-open-lesson]").forEach(btn => {
+        btn.onclick = () => {
+          sfxClick();
+          activeLesson = LESSONS.find(x => x.id === btn.dataset.openLesson);
+          slideIdx = 0; checkPicked = null;
+          renderLessons();
+          document.getElementById("lessonReader").scrollIntoView({ behavior: "smooth", block: "nearest" });
+        };
+      });
+
+      const reader = document.getElementById("lessonReader");
+      if (!activeLesson) { reader.classList.add("hidden"); return; }
+      reader.classList.remove("hidden");
+      const total = activeLesson.slides.length + 1;
+      const isCheck = slideIdx === activeLesson.slides.length;
+      const bars = Array.from({ length: total }).map((_, i) => `<button type="button" class="${i <= slideIdx ? "active" : ""}" data-slide="${i}" aria-label="Langkah ${i + 1}"></button>`).join("");
+
+      let body = "";
+      if (!isCheck) {
+        const sl = activeLesson.slides[slideIdx];
+        body = `
+          <div class="visual-box"><div class="visual-row">${sl.icons.map(ic => `<div class="visual-item">${ICONS[ic]}</div>`).join("")}</div></div>
+          <h3 style="font-size:1.3rem;">${sl.title}</h3>
+          <p style="color:var(--muted);margin:6px 0 14px;">${sl.sum}</p>
+          <div class="grid-2">${sl.pts.map(p => `<div class="info-box"><strong>${p[0]}</strong><p>${p[1]}</p></div>`).join("")}</div>
+          <div class="callout"><strong>${sl.tipTitle}</strong>${sl.tip}</div>`;
+      } else {
+        const ch = activeLesson.check;
+        const rev = checkPicked !== null;
+        body = `
+          <div style="font-size:0.84rem;font-weight:700;color:var(--emerald);margin-bottom:6px;">Cek Pemahaman Cepat</div>
+          <h3 style="font-size:1.25rem;margin-bottom:14px;">${ch.q}</h3>
+          <div style="display:flex;flex-direction:column;gap:10px;max-width:680px;">
+            ${ch.opts.map((o, i) => {
+              let cls = "option-btn";
+              if (rev && i === ch.c) cls += " correct";
+              else if (rev && i === checkPicked && i !== ch.c) cls += " wrong";
+              return `<button type="button" class="${cls}" ${rev ? "disabled" : ""} data-check-opt="${i}"><strong>${String.fromCharCode(65 + i)}.</strong> ${o}</button>`;
+            }).join("")}
+          </div>
+          ${rev ? `<div class="feedback ${checkPicked === ch.c ? "ok" : "err"}" style="max-width:680px;">
+            <span><strong>${checkPicked === ch.c ? "Benar! +30 XP." : "Belum tepat."}</strong> ${ch.why}</span>
+            ${checkPicked !== ch.c ? `<button type="button" class="btn btn-outline btn-sm" id="btnRetryCheck">Coba Lagi</button>` : ""}
+          </div>` : ""}`;
+      }
+
+      reader.innerHTML = `
+        <div class="reader-head">
+          <div>
+            <div class="meta tabular">Modul ${activeLesson.num} · Langkah ${slideIdx + 1} dari ${total}</div>
+            <h3 style="font-size:1.4rem;">${activeLesson.title}</h3>
+          </div>
+          <button type="button" class="btn btn-soft btn-sm" id="btnCloseReader">Tutup</button>
+        </div>
+        <div class="step-bars">${bars}</div>
+        ${body}
+        <div class="reader-foot">
+          <button type="button" class="btn btn-soft" id="btnPrevSlide" ${slideIdx === 0 ? "disabled" : ""}>Sebelumnya</button>
+          ${slideIdx < total - 1
+            ? `<button type="button" class="btn btn-primary" id="btnNextSlide">${slideIdx === activeLesson.slides.length - 1 ? "Cek Pemahaman" : "Lanjut"}</button>`
+            : `<button type="button" class="btn btn-dark" id="btnDoneReader">Selesai Membaca</button>`}
+        </div>`;
+
+      reader.querySelectorAll("[data-slide]").forEach(b => b.onclick = () => { sfxClick(); slideIdx = Number(b.dataset.slide); checkPicked = null; renderLessons(); });
+      reader.querySelectorAll("[data-check-opt]").forEach(b => b.onclick = () => {
+        const i = Number(b.dataset.checkOpt);
+        checkPicked = i;
+        if (i === activeLesson.check.c) {
+          sfxOk();
+          if (!state.lessons.includes(activeLesson.id)) {
+            state.lessons.push(activeLesson.id);
+            state.xp += 30;
+            persist();
+          }
+        } else sfxErr();
+        renderLessons();
+      });
+      const retry = document.getElementById("btnRetryCheck");
+      if (retry) retry.onclick = () => { sfxClick(); checkPicked = null; renderLessons(); };
+      document.getElementById("btnCloseReader").onclick = () => { sfxClick(); activeLesson = null; renderLessons(); };
+      const doneBtn = document.getElementById("btnDoneReader");
+      if (doneBtn) doneBtn.onclick = () => { sfxClick(); activeLesson = null; renderLessons(); };
+      const prev = document.getElementById("btnPrevSlide");
+      if (prev) prev.onclick = () => { sfxClick(); slideIdx = Math.max(0, slideIdx - 1); checkPicked = null; renderLessons(); };
+      const next = document.getElementById("btnNextSlide");
+      if (next) next.onclick = () => { sfxClick(); slideIdx = Math.min(total - 1, slideIdx + 1); checkPicked = null; renderLessons(); };
+    }
+
+    // ================== 7. ARENA 3 PERMAINAN ==================
+    let activeTab = "sorting";
+    const sortSt = { phase: "menu", mode: "santai", deck: [], idx: 0, score: 0, streak: 0, maxStreak: 0, lives: 3, hint: false, fb: null, mistakes: [] };
+    const chainSt = { eco: "sawah", placed: [], pool: [], hint: false, fb: null };
+    const misSt = { step: 0, clean: 50, bio: 50, bal: 50, good: 0, picked: null, done: false };
+
+    function initChain(eco) {
+      const sc = CHAINS[eco];
+      chainSt.eco = eco;
+      chainSt.placed = sc.list.map(() => null);
+      chainSt.pool = shuffle(sc.list);
+      chainSt.hint = false;
+      chainSt.fb = null;
+    }
+    initChain("sawah");
+
+    function renderGame() {
+      const wrap = document.getElementById("gameContainer");
+      if (activeTab === "sorting") renderSorting(wrap);
+      else if (activeTab === "chain") renderChain(wrap);
+      else renderMission(wrap);
+    }
+
+    function renderSorting(wrap) {
+      if (sortSt.phase === "menu") {
+        wrap.innerHTML = `
+          <div class="card">
+            <div class="grid-2" style="align-items:center;">
+              <div style="display:flex;flex-direction:column;gap:14px;">
+                <h3 style="font-size:1.55rem;">Pilah Biotik &amp; Abiotik</h3>
+                <p style="color:var(--muted);">Lihat gambar yang muncul, lalu pilih: apakah termasuk <strong>Biotik (makhluk hidup)</strong> atau <strong>Abiotik (benda tak hidup)</strong>?</p>
+                <div class="info-box"><p><strong>Cara main:</strong> Ada 12 kartu gambar. Benar dapat +10 poin. Benar 3 kali berturut-turut dapat bonus +5 poin!</p></div>
+                <div class="meta tabular">Rekor terbaik: <strong>${state.sortBest} poin</strong> · Beruntun terpanjang: <strong>${state.sortStreak}x</strong></div>
+                <div style="display:flex;flex-wrap:wrap;gap:10px;">
+                  <button type="button" class="btn btn-primary" id="btnSortRelax">Mulai (Tanpa Nyawa)</button>
+                  <button type="button" class="btn btn-soft" id="btnSortChall">Tantangan (3 Nyawa)</button>
+                </div>
+              </div>
+              <div class="grid-2" style="gap:12px;">
+                <div class="info-box" style="text-align:center;background:var(--emerald-soft);border-color:var(--emerald-line);">${ICONS.katak}<strong style="color:var(--emerald);margin-top:6px;">Biotik</strong><p>Makhluk hidup</p></div>
+                <div class="info-box" style="text-align:center;background:var(--water-soft);border-color:var(--water-line);">${ICONS.matahari}<strong style="color:var(--water);margin-top:6px;">Abiotik</strong><p>Benda tak hidup</p></div>
+              </div>
+            </div>
+          </div>`;
+        const start = (mode) => {
+          sfxClick();
+          Object.assign(sortSt, { phase: "playing", mode, deck: shuffle(SORTING_ITEMS), idx: 0, score: 0, streak: 0, maxStreak: 0, lives: 3, hint: false, fb: null, mistakes: [] });
+          renderSorting(wrap);
+        };
+        document.getElementById("btnSortRelax").onclick = () => start("santai");
+        document.getElementById("btnSortChall").onclick = () => start("tantangan");
+        return;
+      }
+
+      if (sortSt.phase === "summary") {
+        const correct = Math.max(0, sortSt.idx + 1 - sortSt.mistakes.length);
+        wrap.innerHTML = `
+          <div class="card anim-pop">
+            <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:14px;">
+              <div>
+                <div style="font-size:0.84rem;font-weight:700;color:var(--emerald);">Permainan Selesai</div>
+                <h3 class="tabular" style="font-size:1.85rem;">Skor Kamu: ${sortSt.score} Poin</h3>
+                <p class="meta tabular">Benar ${correct} dari ${sortSt.idx + 1} kartu · Beruntun terbaik: ${sortSt.maxStreak}x</p>
+              </div>
+              <div style="display:flex;gap:10px;">
+                <button type="button" class="btn btn-primary" id="btnSortAgain">Main Lagi</button>
+                <button type="button" class="btn btn-soft" id="btnSortMenu">Ganti Mode</button>
+              </div>
+            </div>
+            ${sortSt.mistakes.length ? `
+              <div style="margin-top:20px;padding-top:16px;border-top:1px solid var(--surface-soft);">
+                <strong style="font-size:0.9rem;display:block;margin-bottom:10px;">Yuk ingat lagi yang tadi keliru (${sortSt.mistakes.length}):</strong>
+                <div class="grid-2">${sortSt.mistakes.map(m => `<div class="info-box" style="display:flex;gap:10px;align-items:flex-start;"><div style="width:36px;flex-shrink:0;">${ICONS[m.icon]}</div><div><strong>${m.name} — ${m.cat === "biotik" ? "Biotik" : "Abiotik"}</strong><p>${m.why}</p></div></div>`).join("")}</div>
+              </div>` : `<div class="feedback ok">Hebat! Semua 12 kartu berhasil kamu tebak dengan benar!</div>`}
+          </div>`;
+        document.getElementById("btnSortAgain").onclick = () => { sfxClick(); Object.assign(sortSt, { phase: "playing", deck: shuffle(SORTING_ITEMS), idx: 0, score: 0, streak: 0, maxStreak: 0, lives: 3, hint: false, fb: null, mistakes: [] }); renderSorting(wrap); };
+        document.getElementById("btnSortMenu").onclick = () => { sfxClick(); sortSt.phase = "menu"; renderSorting(wrap); };
+        return;
+      }
+
+      const cur = sortSt.deck[sortSt.idx];
+      const pct = Math.round(((sortSt.idx + (sortSt.fb ? 1 : 0)) / sortSt.deck.length) * 100);
+      wrap.innerHTML = `
+        <div class="card">
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;">
+            <div class="meta tabular">Kartu <strong>${sortSt.idx + 1}/${sortSt.deck.length}</strong> · Skor: <strong>${sortSt.score}</strong> · Beruntun: <strong style="color:var(--sun);">${sortSt.streak}x</strong></div>
+            <div style="display:flex;align-items:center;gap:12px;">
+              ${sortSt.mode === "tantangan" ? `<span class="tabular" style="color:var(--coral);font-weight:700;">${"♥".repeat(sortSt.lives)}${"♡".repeat(3 - sortSt.lives)}</span>` : ""}
+              <button type="button" class="link-btn link-muted" id="btnSortExit">Keluar</button>
+            </div>
+          </div>
+          <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
+          <p style="text-align:center;font-size:0.88rem;font-weight:700;color:var(--emerald);margin-bottom:12px;">Pilih jawaban: gambar di bawah ini termasuk yang mana?</p>
+          <div class="specimen-card anim-pop">
+            <div class="specimen-img">${ICONS[cur.icon]}</div>
+            <h3 style="font-size:1.5rem;margin-top:12px;">${cur.name}</h3>
+            <div style="margin-top:8px;display:flex;flex-wrap:wrap;justify-content:center;gap:12px;">
+              ${sortSt.hint ? `<p style="font-size:0.86rem;color:var(--muted);width:100%;">${cur.hint}</p>` : `<button type="button" class="link-btn" id="btnSortHint">Butuh petunjuk?</button>`}
+              <button type="button" class="link-btn link-muted" id="btnSortSpeak">Bacakan</button>
+            </div>
+          </div>
+          <div class="grid-2" style="max-width:680px;margin:0 auto;">
+            <button type="button" class="bin-btn bin-biotik ${sortSt.fb && sortSt.fb.choice === "biotik" ? (sortSt.fb.ok ? "correct" : "wrong") : ""}" id="btnPickBiotik" ${sortSt.fb ? "disabled" : ""}>
+              <div class="bin-icon">${ICONS.katak}</div>
+              <div><strong class="display" style="font-size:1.1rem;color:var(--emerald);">Biotik</strong><div class="meta" style="font-size:0.78rem;">Makhluk hidup (tumbuh &amp; bernapas)</div></div>
+            </button>
+            <button type="button" class="bin-btn bin-abiotik ${sortSt.fb && sortSt.fb.choice === "abiotik" ? (sortSt.fb.ok ? "correct" : "wrong") : ""}" id="btnPickAbiotik" ${sortSt.fb ? "disabled" : ""}>
+              <div class="bin-icon">${ICONS.matahari}</div>
+              <div><strong class="display" style="font-size:1.1rem;color:var(--water);">Abiotik</strong><div class="meta" style="font-size:0.78rem;">Benda tak hidup (tidak bernapas)</div></div>
+            </button>
+          </div>
+          ${sortSt.fb ? `<div class="feedback ${sortSt.fb.ok ? "ok" : "err"} anim-pop" style="max-width:680px;margin:16px auto 0;">
+            <span style="flex:1;min-width:200px;">${sortSt.fb.text}</span>
+            <button type="button" class="btn btn-dark btn-sm" id="btnSortNext">${sortSt.idx >= sortSt.deck.length - 1 || (sortSt.mode === "tantangan" && sortSt.lives <= 0) ? "Lihat Hasil" : "Kartu Berikutnya"}</button>
+          </div>` : ""}
+        </div>`;
+
+      const pick = (choice) => {
+        if (sortSt.fb) return;
+        const ok = choice === cur.cat;
+        if (ok) {
+          sortSt.streak++;
+          const bonus = sortSt.streak >= 3 ? 5 : 0;
+          sortSt.score += 10 + bonus;
+          sortSt.maxStreak = Math.max(sortSt.maxStreak, sortSt.streak);
+          sortSt.fb = { ok: true, choice, text: (bonus ? `Benar! +${10 + bonus} poin (Bonus Beruntun). ` : "Benar! ") + cur.why };
+          sfxOk();
+        } else {
+          sortSt.streak = 0;
+          sortSt.mistakes.push(cur);
+          if (sortSt.mode === "tantangan") sortSt.lives = Math.max(0, sortSt.lives - 1);
+          sortSt.fb = { ok: false, choice, text: "Belum tepat. " + cur.why };
+          sfxErr();
+        }
+        renderSorting(wrap);
+      };
+      document.getElementById("btnPickBiotik").onclick = () => pick("biotik");
+      document.getElementById("btnPickAbiotik").onclick = () => pick("abiotik");
+      document.getElementById("btnSortExit").onclick = () => { sfxClick(); sortSt.phase = "menu"; renderSorting(wrap); };
+      document.getElementById("btnSortSpeak").onclick = () => speak(`${cur.name}. Apakah ini termasuk biotik atau abiotik? ${sortSt.hint ? cur.hint : ""}`);
+      const hBtn = document.getElementById("btnSortHint");
+      if (hBtn) hBtn.onclick = () => { sfxClick(); sortSt.hint = true; renderSorting(wrap); };
+      const nBtn = document.getElementById("btnSortNext");
+      if (nBtn) nBtn.onclick = () => {
+        sfxClick();
+        if (sortSt.idx >= sortSt.deck.length - 1 || (sortSt.mode === "tantangan" && sortSt.lives <= 0)) {
+          sortSt.phase = "summary";
+          state.xp += Math.round(sortSt.score / 2);
+          state.sortBest = Math.max(state.sortBest, sortSt.score);
+          state.sortStreak = Math.max(state.sortStreak, sortSt.maxStreak);
+          sfxWin(); persist();
+        } else {
+          sortSt.idx++; sortSt.hint = false; sortSt.fb = null;
+        }
+        renderSorting(wrap);
+      };
+    }
+
+    function renderChain(wrap) {
+      const sc = CHAINS[chainSt.eco];
+      const nextIdx = chainSt.placed.findIndex(x => x === null);
+      const solved = nextIdx === -1;
+      const placedIds = new Set(chainSt.placed.filter(Boolean).map(x => x.id));
+      const remaining = chainSt.pool.filter(x => !placedIds.has(x.id));
+
+      wrap.innerHTML = `
+        <div class="card" style="display:flex;flex-direction:column;gap:18px;">
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;">
+            <div>
+              <h3 style="font-size:1.5rem;">Rakit Rantai Makanan</h3>
+              <p class="meta" style="margin-top:2px;">${sc.note}</p>
+            </div>
+            <div class="tabs">
+              ${Object.values(CHAINS).map(c => `<button type="button" class="tab-btn ${c.id === chainSt.eco ? "active" : ""}" data-eco="${c.id}">${c.title.replace("Ekosistem ", "")}${state.chains.includes(c.id) ? " ✓" : ""}</button>`).join("")}
+            </div>
+          </div>
+
+          ${!solved ? `
+            <div class="feedback warn" style="margin-top:0;">
+              <span><strong>Langkah ${nextIdx + 1} dari ${sc.list.length}:</strong> Klik satu gambar di bawah yang bertugas sebagai <strong>${sc.list[nextIdx].role} (${sc.list[nextIdx].explain})</strong>.</span>
+              <button type="button" class="link-btn" style="color:var(--sun-text);" id="btnChainHint">${chainSt.hint ? "Tutup petunjuk" : "Butuh petunjuk?"}</button>
+            </div>` : ""}
+
+          <div style="background:var(--canvas);border:1px solid var(--border-light);border-radius:16px;padding:18px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:14px;">
+              <span class="meta" style="font-size:0.78rem;font-weight:600;">Urutan dari kiri ke kanan · Tanda panah artinya "dimakan oleh"</span>
+              <button type="button" class="link-btn link-muted" id="btnChainReset">Ulang</button>
+            </div>
+            <div class="chain-slots">
+              ${sc.list.map((o, i) => {
+                const f = chainSt.placed[i];
+                const isTarget = !f && i === nextIdx;
+                const slotHtml = `
+                  <div class="chain-slot ${f ? "filled anim-pop" : isTarget ? "target" : ""}">
+                    <span style="font-size:0.72rem;font-weight:700;">${i + 1}. ${o.role}</span>
+                    <span style="font-size:0.68rem;color:var(--muted-soft);">${o.explain}</span>
+                    ${f ? `${ICONS[f.icon]}<strong style="font-size:0.86rem;">${f.name}</strong><span style="font-size:0.7rem;color:var(--emerald);">${f.eat}</span>`
+                        : `<span style="font-size:0.76rem;font-weight:700;margin-top:10px;color:${isTarget ? "var(--sun-text)" : "#8aa096"};">${isTarget ? "Isi kotak ini" : "Menunggu"}</span>`}
+                  </div>`;
+                const arrow = i < sc.list.length - 1 ? `<div class="chain-arrow ${f && chainSt.placed[i + 1] ? "lit" : ""}">→</div>` : "";
+                return slotHtml + arrow;
+              }).join("")}
+            </div>
+            ${chainSt.hint && !solved ? `<div class="info-box" style="margin-top:12px;background:#fff;border-color:var(--sun-line);font-size:0.82rem;"><strong>Petunjuk untuk ${sc.list[nextIdx].role}:</strong> ${sc.list[nextIdx].clue}</div>` : ""}
+          </div>
+
+          ${!solved ? `
+            <div>
+              <div style="font-size:0.88rem;font-weight:700;">Ketuk salah satu gambar ini untuk mengisi kotak ke-${nextIdx + 1}:</div>
+              <div class="pool-grid">
+                ${remaining.map(o => `<button type="button" class="pool-card" data-pick-org="${o.id}">${ICONS[o.icon]}<span>${o.name}</span></button>`).join("")}
+              </div>
+            </div>` : ""}
+
+          ${chainSt.fb ? `<div class="feedback ${chainSt.fb.ok ? "ok" : "err"} anim-pop" style="margin-top:0;">
+            <span>${chainSt.fb.text}</span>
+            ${solved ? `<button type="button" class="btn btn-primary btn-sm" id="btnNextEco">Coba Ekosistem Lain</button>` : ""}
+          </div>` : ""}
+        </div>`;
+
+      wrap.querySelectorAll("[data-eco]").forEach(b => b.onclick = () => { sfxClick(); initChain(b.dataset.eco); renderChain(wrap); });
+      document.getElementById("btnChainReset").onclick = () => { sfxClick(); initChain(chainSt.eco); renderChain(wrap); };
+      const hb = document.getElementById("btnChainHint");
+      if (hb) hb.onclick = () => { sfxClick(); chainSt.hint = !chainSt.hint; renderChain(wrap); };
+      wrap.querySelectorAll("[data-pick-org]").forEach(b => b.onclick = () => {
+        if (solved) return;
+        const expected = sc.list[nextIdx];
+        const picked = sc.list.find(x => x.id === b.dataset.pickOrg);
+        if (picked.id === expected.id) {
+          chainSt.placed[nextIdx] = picked;
+          chainSt.hint = false;
+          if (chainSt.placed.every(Boolean)) {
+            sfxWin();
+            const isNew = !state.chains.includes(chainSt.eco);
+            if (isNew) state.chains.push(chainSt.eco);
+            state.xp += isNew ? 40 : 10;
+            persist();
+            chainSt.fb = { ok: true, text: `Hebat! Rantai makanan ${sc.title} sudah lengkap dan urutannya tepat.` };
+          } else {
+            tone(440, 0.09); tone(587, 0.14, "sine", 0.07, 0.06);
+            chainSt.fb = { ok: true, text: `Benar! ${picked.name} adalah ${picked.role}. Sekarang pilih kartu untuk kotak ke-${nextIdx + 2} (${sc.list[nextIdx + 1].role}).` };
+          }
+        } else {
+          sfxErr();
+          chainSt.fb = { ok: false, text: `Coba lagi! ${picked.name} bukan untuk kotak ke-${nextIdx + 1} (${expected.role}). Petunjuk: ${expected.clue}` };
+        }
+        renderChain(wrap);
+      });
+      const ne = document.getElementById("btnNextEco");
+      if (ne) ne.onclick = () => {
+        sfxClick();
+        const keys = Object.keys(CHAINS);
+        initChain(keys[(keys.indexOf(chainSt.eco) + 1) % keys.length]);
+        renderChain(wrap);
+      };
+    }
+
+    function renderMission(wrap) {
+      const avg = Math.round((misSt.clean + misSt.bio + misSt.bal) / 3);
+      const sky = avg >= 65 ? "#cfeefc" : avg >= 40 ? "#e3eaec" : "#d5d2cc";
+      const hill = avg >= 65 ? "#5ea879" : avg >= 40 ? "#7c9b7e" : "#8d876f";
+      const status = (v) => v >= 70 ? "● Sehat" : v >= 45 ? "◐ Cukup" : "▲ Bahaya";
+      const delta = (n) => (n >= 0 ? "+" + n : "" + n);
+      const sc = MISSIONS[misSt.step];
+
+      wrap.innerHTML = `
+        <div class="card" style="display:flex;flex-direction:column;gap:20px;">
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;">
+            <div>
+              <h3 style="font-size:1.5rem;">Misi Jaga Lingkungan</h3>
+              <p class="meta">Baca cerita singkatnya, lalu pilih tindakan yang paling baik untuk alam!</p>
+            </div>
+            <div class="meta tabular">${misSt.done ? "Misi selesai" : `Cerita ${misSt.step + 1} dari ${MISSIONS.length}`}${state.missionBest ? ` · Terbaik: ${state.missionBest}` : ""}</div>
+          </div>
+
+          <div class="mission-top">
+            <div style="border-radius:16px;overflow:hidden;border:1px solid var(--border-light);">
+              <svg viewBox="0 0 360 155" style="width:100%;height:100%;min-height:140px;display:block;">
+                <rect width="360" height="155" fill="${sky}"/>
+                <circle cx="305" cy="36" r="18" fill="${avg >= 50 ? "#FACC15" : "#cbd5e1"}"/>
+                <path d="M0 105 Q95 72 200 100 T360 90 L360 155 L0 155 Z" fill="${hill}"/>
+                <path d="M180 116 Q255 102 360 118 L360 155 L170 155 Z" fill="${avg >= 55 ? "#38BDF8" : "#94a3b8"}"/>
+                <g opacity="${misSt.bio >= 30 ? 1 : 0.35}"><rect x="44" y="80" width="8" height="28" rx="2" fill="#7C4D2B"/><circle cx="48" cy="70" r="16" fill="${avg >= 50 ? "#1E8E64" : "#6b7280"}"/></g>
+                <g opacity="${misSt.bio >= 55 ? 1 : 0.25}"><rect x="92" y="86" width="7" height="22" rx="2" fill="#7C4D2B"/><circle cx="95.5" cy="77" r="13" fill="${avg >= 55 ? "#26A673" : "#7a8a7f"}"/></g>
+              </svg>
+            </div>
+            <div class="meter-grid">
+              ${[["Kebersihan Air & Tanah", misSt.clean, "var(--water)"], ["Hewan & Tumbuhan", misSt.bio, "var(--emerald)"], ["Keseimbangan Alam", misSt.bal, "var(--sun)"]].map(m => `
+                <div class="meter-card">
+                  <div class="meta" style="font-size:0.74rem;font-weight:600;">${m[0]}</div>
+                  <strong class="tabular">${m[1]}</strong>
+                  <div style="font-size:0.72rem;font-weight:600;color:var(--muted);">${status(m[1])}</div>
+                  <div class="progress-track" style="margin:8px 0 0;"><div class="progress-fill" style="width:${m[1]}%;background:${m[2]};"></div></div>
+                </div>`).join("")}
+            </div>
+          </div>
+
+          ${!misSt.done ? `
+            <div class="info-box" style="display:flex;gap:14px;align-items:flex-start;padding:18px;">
+              <div class="icon-box" style="background:#fff;border:1px solid var(--border-light);">${ICONS[sc.icon]}</div>
+              <div style="flex:1;">
+                <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;">
+                  <span class="meta" style="font-size:0.78rem;">${sc.loc}</span>
+                  <button type="button" class="link-btn" id="btnMisSpeak">Bacakan cerita</button>
+                </div>
+                <h4 style="font-size:1.15rem;margin-top:2px;">${sc.title}</h4>
+                <p style="margin-top:4px;font-size:0.92rem;">${sc.story}</p>
+              </div>
+            </div>
+            <div style="font-size:0.9rem;font-weight:700;">Apa yang sebaiknya kamu lakukan?</div>
+            <div class="grid-2">
+              ${sc.choices.map((ch, i) => `
+                <button type="button" class="option-btn ${misSt.picked && misSt.picked.label === ch.label ? (ch.ok ? "correct" : "wrong") : ""}" data-mis-ch="${i}" ${misSt.picked ? "disabled" : ""}>
+                  <strong>${i === 0 ? "A. " : "B. "}${ch.label}</strong>
+                  <div class="meta" style="margin-top:4px;font-size:0.82rem;">${ch.desc}</div>
+                </button>`).join("")}
+            </div>
+            ${misSt.picked ? `
+              <div class="feedback ${misSt.picked.ok ? "ok" : "err"} anim-pop" style="margin-top:0;">
+                <div style="flex:1;min-width:220px;">
+                  <strong>${misSt.picked.head}</strong> — ${misSt.picked.body}
+                  <div class="tabular" style="font-size:0.78rem;font-weight:700;margin-top:4px;">Pengaruh: Kebersihan ${delta(misSt.picked.c)} · Hewan &amp; Tumbuhan ${delta(misSt.picked.b)} · Keseimbangan ${delta(misSt.picked.k)}</div>
+                  <div style="font-size:0.78rem;margin-top:2px;"><strong>Kebiasaan baik:</strong> ${misSt.picked.tip}</div>
+                </div>
+                <button type="button" class="btn btn-dark btn-sm" id="btnMisNext">${misSt.step >= MISSIONS.length - 1 ? "Lihat Nilai Akhir" : "Cerita Berikutnya"}</button>
+              </div>` : ""}
+          ` : `
+            <div class="feedback ok anim-pop" style="margin-top:0;">
+              <div>
+                <strong class="display" style="font-size:1.4rem;">Skor Lingkungan: ${avg}/100</strong>
+                <div style="font-size:0.88rem;margin-top:2px;">Kamu memilih ${misSt.good} dari ${MISSIONS.length} tindakan baik untuk alam.</div>
+              </div>
+              <button type="button" class="btn btn-primary" id="btnMisReset">Ulangi Misi</button>
+            </div>`}
+        </div>`;
+
+      const sp = document.getElementById("btnMisSpeak");
+      if (sp) sp.onclick = () => speak(`${sc.title}. ${sc.story}`);
+      wrap.querySelectorAll("[data-mis-ch]").forEach(b => b.onclick = () => {
+        if (misSt.picked) return;
+        const ch = sc.choices[Number(b.dataset.misCh)];
+        const cl = v => Math.max(0, Math.min(100, v));
+        misSt.picked = ch;
+        misSt.clean = cl(misSt.clean + ch.c);
+        misSt.bio = cl(misSt.bio + ch.b);
+        misSt.bal = cl(misSt.bal + ch.k);
+        if (ch.ok) { misSt.good++; sfxOk(); } else sfxErr();
+        renderMission(wrap);
+      });
+      const mn = document.getElementById("btnMisNext");
+      if (mn) mn.onclick = () => {
+        sfxClick();
+        if (misSt.step >= MISSIONS.length - 1) {
+          misSt.done = true;
+          state.xp += 35;
+          state.missionDone = true;
+          state.missionBest = Math.max(state.missionBest, avg);
+          sfxWin(); persist();
+        } else { misSt.step++; misSt.picked = null; }
+        renderMission(wrap);
+      };
+      const mr = document.getElementById("btnMisReset");
+      if (mr) mr.onclick = () => { sfxClick(); Object.assign(misSt, { step: 0, clean: 50, bio: 50, bal: 50, good: 0, picked: null, done: false }); renderMission(wrap); };
+    }
+
+    document.getElementById("gameTabs").querySelectorAll("[data-tab]").forEach(btn => {
+      btn.onclick = () => {
+        sfxClick();
+        activeTab = btn.dataset.tab;
+        document.getElementById("gameTabs").querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b === btn));
+        renderGame();
+      };
+    });
+
+    // ================== 8. SIMULASI EKOSISTEM ==================
+    const sim = { rain: 65, padi: 75, belalang: 55, katak: 45, elang: 35, day: 1, timer: null };
+    const clSim = v => Math.max(5, Math.min(100, Math.round(v)));
+    function touchSim() {
+      if (!state.simTried) { state.simTried = true; state.xp += 20; persist(); }
+    }
+    function renderSim() {
+      document.getElementById("slRain").value = sim.rain;
+      document.getElementById("slBelalang").value = sim.belalang;
+      document.getElementById("slKatak").value = sim.katak;
+      document.getElementById("slElang").value = sim.elang;
+      document.getElementById("lblRain").textContent = sim.rain + "%";
+      document.getElementById("lblBelalang").textContent = sim.belalang + " ekor";
+      document.getElementById("lblKatak").textContent = sim.katak + " ekor";
+      document.getElementById("lblElang").textContent = sim.elang + " ekor";
+      document.getElementById("btnSimToggle").textContent = sim.timer ? "Jeda" : "Jalankan";
+
+      const badge = (v) => v >= 78 ? ["▲ Tinggi", "var(--sun-text)"] : v <= 24 ? ["▼ Rendah", "var(--coral)"] : ["● Seimbang", "var(--emerald)"];
+      const rows = [
+        ["padi", "Padi", "Produsen (makanan)", sim.padi],
+        ["belalang", "Belalang", "Pemakan padi", sim.belalang],
+        ["katak", "Katak", "Pemakan belalang", sim.katak],
+        ["elang", "Elang", "Pemangsa puncak", sim.elang]
+      ];
+      document.getElementById("simStage").innerHTML = `
+        <div class="meta tabular" style="display:flex;justify-content:space-between;font-size:0.78rem;">
+          <span>Air: ${sim.rain >= 50 ? "Cukup" : "Kering"} (${sim.rain}%)</span><span>Padi → Belalang → Katak → Elang</span>
+        </div>
+        ${rows.map(r => {
+          const cnt = Math.max(1, Math.min(5, Math.ceil(r[3] / 20)));
+          const bg = badge(r[3]);
+          return `<div class="sim-row">
+            <div style="min-width:110px;"><strong style="font-size:0.9rem;">${r[1]}</strong><div style="font-size:0.7rem;color:var(--muted);">${r[2]}</div></div>
+            <div class="sim-icons">${Array.from({ length: cnt }).map(() => `<span class="${sim.timer ? "anim-float" : ""}">${ICONS[r[0]]}</span>`).join("")}</div>
+            <div style="text-align:right;min-width:74px;"><strong class="display tabular" style="font-size:1.15rem;">${r[3]}</strong><div style="font-size:0.7rem;font-weight:700;color:${bg[1]};">${bg[0]}</div></div>
+          </div>`;
+        }).join("")}`;
+
+      let cls = "ok", st = "● Seimbang", txt = "Semua makhluk hidup dan air di sawah sedang sehat. Coba tekan Jalankan atau pilih contoh keadaan di kanan untuk melihat perubahannya!";
+      if (sim.rain < 32) { cls = "warn"; st = "▲ Kemarau"; txt = "Curah hujan rendah sehingga padi tumbuh lambat. Kekurangan air juga membuat katak dan hewan lain ikut berkurang."; }
+      else if (sim.katak <= 22 && sim.belalang >= 70) { cls = "err"; st = "▲ Hama Belalang"; txt = "Karena katak sangat sedikit, jumlah belalang meledak tanpa pemangsa alami sehingga daun padi habis dimakan."; }
+      else if (sim.elang <= 18 && sim.katak >= 70) { cls = "warn"; st = "◐ Rantai Terganggu"; txt = "Elang berkurang drastis sehingga katak bertambah sangat banyak. Tekan Jalankan untuk mengamati perubahan berikutnya."; }
+      else if (sim.padi <= 25) { cls = "err"; st = "▲ Produsen Menipis"; txt = "Padi hampir habis. Tambah air hujan atau kurangi belalang agar sawah kembali pulih."; }
+
+      document.getElementById("simHeaderMeta").textContent = `Hari ke-${sim.day} · ${st}`;
+      const ins = document.getElementById("simInsight");
+      ins.className = `feedback ${cls}`;
+      ins.innerHTML = `<strong style="display:block;margin-bottom:2px;">Kesimpulan Pengamatan · ${st}</strong>${txt}`;
+    }
+
+    const stopSim = () => { if (sim.timer) { clearInterval(sim.timer); sim.timer = null; } };
+    document.getElementById("btnSimToggle").onclick = () => {
+      sfxClick(); touchSim();
+      if (sim.timer) stopSim();
+      else {
+        sim.timer = setInterval(() => {
+          sim.day++;
+          const np = clSim(sim.padi + (sim.rain - 45) * 0.14 - (sim.belalang - 45) * 0.18);
+          const nb = clSim(sim.belalang + (sim.padi - 50) * 0.15 - (sim.katak - 40) * 0.22);
+          const nk = clSim(sim.katak + (sim.belalang - 45) * 0.16 - (sim.elang - 35) * 0.2);
+          const ne = clSim(sim.elang + (sim.katak - 42) * 0.12 - (sim.elang - 35) * 0.08);
+          Object.assign(sim, { padi: np, belalang: nb, katak: nk, elang: ne });
+          renderSim();
+        }, 900);
+      }
+      renderSim();
+    };
+    const setPreset = (p) => {
+      sfxClick(); touchSim(); stopSim(); sim.day = 1;
+      if (p === "normal") Object.assign(sim, { rain: 65, padi: 75, belalang: 55, katak: 45, elang: 35 });
+      if (p === "kemarau") Object.assign(sim, { rain: 20, padi: 32, belalang: 48, katak: 28, elang: 30 });
+      if (p === "elang") Object.assign(sim, { rain: 65, padi: 60, belalang: 45, katak: 82, elang: 10 });
+      if (p === "katak") Object.assign(sim, { rain: 65, padi: 28, belalang: 90, katak: 12, elang: 28 });
+      renderSim();
+    };
+    document.getElementById("btnSimReset").onclick = () => setPreset("normal");
+    document.querySelectorAll("[data-preset]").forEach(b => b.onclick = () => setPreset(b.dataset.preset));
+    ["Rain","Belalang","Katak","Elang"].forEach(k => {
+      document.getElementById("sl" + k).oninput = (e) => {
+        touchSim();
+        sim[k.toLowerCase()] = Number(e.target.value);
+        renderSim();
+      };
+    });
+
+    // ================== 9. KUIS & SERTIFIKAT ==================
+    const qSt = { phase: "start", list: [], idx: 0, score: 0, sel: null, hide: [], usedHelp: false, wrong: [] };
+    function renderQuiz() {
+      const wrap = document.getElementById("quizContainer");
+      if (qSt.phase === "start") {
+        wrap.innerHTML = `
+          <div class="card">
+            <div class="grid-2" style="align-items:center;gap:24px;">
+              <div style="display:flex;flex-direction:column;gap:12px;">
+                <h3 style="font-size:1.55rem;">Siap Menguji Ilmu Ekosistemmu?</h3>
+                <p style="color:var(--muted);">Pilih paket kuis di kanan. Di akhir sesi kamu mendapat nilai, pembahasan soal yang keliru, dan kartu sertifikat atas namamu.</p>
+                <div style="margin-top:4px;">
+                  <label for="inpStudent" style="display:block;font-size:0.78rem;font-weight:700;color:var(--muted);margin-bottom:6px;">Nama untuk Sertifikat (opsional)</label>
+                  <input id="inpStudent" class="text-input" type="text" maxlength="32" value="${state.name}" placeholder="Contoh: Bima Pratama" />
+                </div>
+              </div>
+              <div style="display:flex;flex-direction:column;gap:12px;">
+                <button type="button" class="btn btn-primary" style="flex-direction:column;align-items:flex-start;padding:18px 20px;white-space:normal;text-align:left;" id="btnQuiz5">
+                  <strong class="display" style="font-size:1.15rem;">Kuis Cepat (5 Soal)</strong>
+                  <span style="font-size:0.78rem;font-weight:400;opacity:0.9;">Latihan singkat selesai membaca materi.</span>
+                </button>
+                <button type="button" class="btn btn-outline" style="flex-direction:column;align-items:flex-start;padding:18px 20px;white-space:normal;text-align:left;background:var(--surface-soft);" id="btnQuiz10">
+                  <strong class="display" style="font-size:1.15rem;">Ujian Petualangan (10 Soal)</strong>
+                  <span style="font-size:0.78rem;font-weight:400;color:var(--muted);">Evaluasi lengkap ekosistem &amp; rantai makanan.</span>
+                </button>
+              </div>
+            </div>
+          </div>`;
+        document.getElementById("inpStudent").oninput = (e) => { state.name = e.target.value; persist(); };
+        const startQ = (n) => { sfxClick(); Object.assign(qSt, { phase: "active", list: shuffle(QUIZ_BANK).slice(0, n), idx: 0, score: 0, sel: null, hide: [], usedHelp: false, wrong: [] }); renderQuiz(); };
+        document.getElementById("btnQuiz5").onclick = () => startQ(5);
+        document.getElementById("btnQuiz10").onclick = () => startQ(10);
+        return;
+      }
+
+      if (qSt.phase === "result") {
+        const pct = Math.round((qSt.score / qSt.list.length) * 100);
+        const title = pct >= 80 ? "Ahli Ekosistem Muda — Pertahankan semangat belajarmu!" : pct >= 60 ? "Penjelajah Terampil — Sedikit lagi menuju sempurna!" : "Penjelajah Pemula — Yuk ulangi materi dan coba lagi!";
+        wrap.innerHTML = `
+          <div class="card anim-pop" style="display:flex;flex-direction:column;gap:20px;">
+            <div class="cert-box">
+              <div style="font-size:0.8rem;font-weight:700;color:var(--emerald);">Sertifikat Penjelajah IPA · Kelas V</div>
+              <h3 style="font-size:1.9rem;">${state.name.trim() || "Penjelajah Hebat"}</h3>
+              <p class="meta">Menjawab benar <strong class="tabular">${qSt.score} dari ${qSt.list.length}</strong> soal tentang ekosistem.</p>
+              <div class="cert-score tabular">${pct}/100</div>
+              <p class="meta">${title}</p>
+            </div>
+            <div style="display:flex;justify-content:center;flex-wrap:wrap;gap:10px;">
+              <button type="button" class="btn btn-primary" id="btnQAgain">Ulangi Paket Ini</button>
+              <button type="button" class="btn btn-soft" id="btnQMenu">Pilih Paket Lain</button>
+            </div>
+            ${qSt.wrong.length ? `
+              <div style="padding-top:16px;border-top:1px solid var(--surface-soft);">
+                <strong style="font-size:0.9rem;display:block;margin-bottom:10px;">Pembahasan Soal yang Belum Tepat (${qSt.wrong.length})</strong>
+                <div class="grid-2">${qSt.wrong.map(q => `<div class="info-box"><strong>${q.q}</strong><p style="color:var(--emerald);font-weight:600;margin-top:4px;">Jawaban benar: ${q.opts[q.c]}</p><p style="margin-top:2px;">${q.why}</p></div>`).join("")}</div>
+              </div>` : ""}
+          </div>`;
+        document.getElementById("btnQAgain").onclick = () => { sfxClick(); Object.assign(qSt, { phase: "active", list: shuffle(QUIZ_BANK).slice(0, qSt.list.length), idx: 0, score: 0, sel: null, hide: [], usedHelp: false, wrong: [] }); renderQuiz(); };
+        document.getElementById("btnQMenu").onclick = () => { sfxClick(); qSt.phase = "start"; renderQuiz(); };
+        return;
+      }
+
+      const q = qSt.list[qSt.idx];
+      const pct = Math.round(((qSt.idx + (qSt.sel !== null ? 1 : 0)) / qSt.list.length) * 100);
+      wrap.innerHTML = `
+        <div class="card anim-pop">
+          <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px;">
+            <div class="meta tabular">Soal <strong>${qSt.idx + 1} dari ${qSt.list.length}</strong> · ${q.topic}</div>
+            <div style="display:flex;align-items:center;gap:12px;">
+              <button type="button" class="btn btn-sm" style="background:var(--sun-soft);color:var(--sun-text);border:1px solid var(--sun-line);" id="btnQHelp" ${qSt.usedHelp || qSt.sel !== null ? "disabled" : ""}>${qSt.usedHelp ? "Bantuan terpakai" : "Hapus 1 pilihan salah"}</button>
+              <button type="button" class="link-btn link-muted" id="btnQCancel">Batal</button>
+            </div>
+          </div>
+          <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
+          <div style="display:flex;align-items:center;gap:14px;margin-bottom:18px;">
+            <div class="icon-box" style="width:56px;height:56px;background:var(--canvas);border:1px solid var(--border-light);">${ICONS[q.icon]}</div>
+            <div>
+              <h3 style="font-size:1.35rem;line-height:1.3;">${q.q}</h3>
+              <button type="button" class="link-btn" style="margin-top:4px;" id="btnQSpeak">Bacakan soal</button>
+            </div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:10px;">
+            ${q.opts.map((o, i) => {
+              if (qSt.hide.includes(i)) return "";
+              let cls = "option-btn";
+              if (qSt.sel !== null && i === q.c) cls += " correct";
+              else if (qSt.sel !== null && i === qSt.sel && i !== q.c) cls += " wrong";
+              return `<button type="button" class="${cls}" data-q-opt="${i}" ${qSt.sel !== null ? "disabled" : ""}><strong>${String.fromCharCode(65 + i)}.</strong> ${o}</button>`;
+            }).join("")}
+          </div>
+          ${qSt.sel !== null ? `<div class="feedback ${qSt.sel === q.c ? "ok" : "err"} anim-pop">
+            <span style="flex:1;min-width:200px;"><strong>${qSt.sel === q.c ? "Benar!" : "Belum tepat."}</strong> ${q.why}</span>
+            <button type="button" class="btn btn-dark btn-sm" id="btnQNext">${qSt.idx >= qSt.list.length - 1 ? "Lihat Hasil & Sertifikat" : "Soal Berikutnya"}</button>
+          </div>` : ""}
+        </div>`;
+
+      document.getElementById("btnQSpeak").onclick = () => speak(q.q);
+      document.getElementById("btnQCancel").onclick = () => { sfxClick(); qSt.phase = "start"; renderQuiz(); };
+      document.getElementById("btnQHelp").onclick = () => {
+        if (qSt.usedHelp || qSt.sel !== null) return;
+        sfxClick();
+        const wrongIdx = q.opts.map((_, i) => i).filter(i => i !== q.c);
+        qSt.hide = [wrongIdx[0]]; qSt.usedHelp = true;
+        renderQuiz();
+      };
+      wrap.querySelectorAll("[data-q-opt]").forEach(b => b.onclick = () => {
+        const i = Number(b.dataset.qOpt);
+        qSt.sel = i;
+        if (i === q.c) { qSt.score++; sfxOk(); } else { qSt.wrong.push(q); sfxErr(); }
+        renderQuiz();
+      });
+      const qn = document.getElementById("btnQNext");
+      if (qn) qn.onclick = () => {
+        sfxClick();
+        if (qSt.idx >= qSt.list.length - 1) {
+          const scorePct = Math.round((qSt.score / qSt.list.length) * 100);
+          state.xp += qSt.score * 10;
+          state.quizCount++;
+          if (scorePct >= state.quizBest) { state.quizBest = scorePct; state.quizTotal = qSt.list.length; }
+          qSt.phase = "result";
+          sfxWin(); persist();
+        } else { qSt.idx++; qSt.sel = null; qSt.hide = []; }
+        renderQuiz();
+      };
+    }
+
+    // ================== 10. MODAL LENCANA & EVENTS ==================
+    function openBadges() {
+      sfxClick();
+      document.getElementById("badgesSummary").textContent = `${state.badges.length} dari ${BADGES.length} lencana terkumpul · Total ${state.xp} XP`;
+      document.getElementById("badgesGrid").innerHTML = BADGES.map(b => {
+        const u = state.badges.includes(b.id);
+        return `<div class="badge-item ${u ? "unlocked" : ""}">
+          <div class="badge-icon">${ICONS[b.icon]}</div>
+          <div><strong style="font-size:0.9rem;">${b.title}${u ? " ✓" : ""}</strong><p class="meta" style="font-size:0.78rem;margin-top:2px;">${u ? b.desc : b.hint}</p></div>
+        </div>`;
+      }).join("");
+      document.getElementById("badgesModal").classList.remove("hidden");
+    }
+    const closeBadges = () => { sfxClick(); document.getElementById("badgesModal").classList.add("hidden"); };
+    document.getElementById("btnOpenBadges").onclick = openBadges;
+    document.getElementById("btnCloseBadges").onclick = closeBadges;
+    document.getElementById("btnCloseBadges2").onclick = closeBadges;
+    document.getElementById("badgesModal").onclick = (e) => { if (e.target.id === "badgesModal") closeBadges(); };
+    document.getElementById("btnResetProgress").onclick = () => {
+      try { localStorage.removeItem(KEY); } catch (e) {}
+      state = defState();
+      closeBadges();
+      showToast("Progres belajar berhasil diatur ulang.");
+      renderStats(); renderLessons(); renderGame(); renderQuiz();
+    };
+    document.getElementById("btnToggleSound").onclick = () => {
+      state.sound = !state.sound;
+      if (state.sound) sfxClick();
+      persist();
+    };
+    document.addEventListener("click", (e) => {
+      if (e.target.closest("[data-click-sound]")) sfxClick();
+    });
+
+    // Inisialisasi awal
+    renderStats();
+    renderDiorama();
+    renderLessons();
+    renderGame();
+    renderSim();
+    renderQuiz();
+  })();
+  </script>
+</body>
+</html>
